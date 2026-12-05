@@ -8,7 +8,7 @@
  * end of the save test so the other specs see the storefront as they always did.
  *
  * The pop-up depends on the date (November 1 to March 31, Eastern time) and on a
- * 3 second timer, so those tests install Playwright's fake clock instead of
+ * 1 second timer, so those tests install Playwright's fake clock instead of
  * waiting or hoping the suite runs in winter.
  */
 import { test, expect, type Page } from "@playwright/test";
@@ -73,6 +73,14 @@ test("a saved top bar shows above the header with its link, and No hides it agai
   await expect(bar).toHaveCSS("background-color", "rgb(201, 242, 58)");
   // Above the header, in flow, and the whole bar is the link.
   const barBox = (await bar.boundingBox())!;
+  // A ticker: one fixed line, 36px from 720px, and it moves.
+  expect(barBox.height).toBe(36);
+  // Only the first copy is read aloud: the second track and every later copy are hidden.
+  await expect(bar.locator(".topbar-track:not([aria-hidden]) .topbar-item:not([aria-hidden])")).toHaveCount(1);
+  const shift = () =>
+    bar.locator(".topbar-marquee").evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
+  const first = await shift();
+  await expect.poll(shift).toBeLessThan(first);
   const headerBox = (await page.locator("header").first().boundingBox())!;
   expect(barBox.y).toBe(0);
   expect(headerBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height - 1);
@@ -112,34 +120,48 @@ test("the form refuses a link that is not a path or an https address, and a show
 });
 
 test.describe("winter pop-up", () => {
+  // The config starts every browser as a visitor who just closed the pop-up.
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   const WINTER = new Date("2026-12-10T15:00:00Z");
   const SUMMER = new Date("2026-07-10T15:00:00Z");
+
+  // The pop-up's timer starts once the island has hydrated; running the fake
+  // clock before then would run it past a timer that does not exist yet.
+  async function hydrated(page: Page) {
+    await page.waitForLoadState("networkidle");
+  }
 
   async function openAt(page: Page, path: string, now: Date) {
     await page.clock.install({ time: now });
     await page.goto(`${SITE}${path}`);
     await settle(page);
-    await page.clock.runFor(3500);
+    await hydrated(page);
+    await page.clock.runFor(1500);
   }
 
-  test("opens once, 3 seconds in, with one link to winter tires, and stays closed for a week", async ({ page }) => {
+  test("opens once, a second in, with one link to winter tires, and stays closed for a week", async ({ page }) => {
     await openAt(page, "/", WINTER);
     const dialog = page.locator("dialog.wpop");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("heading", { name: "Winter tires" })).toBeVisible();
     await expect(dialog.getByRole("link")).toHaveCount(1);
+    // One way out besides the cross: no "Not now" button (owner, 2026-12-05).
+    await expect(dialog.getByRole("button")).toHaveCount(1);
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(dialog.getByRole("link")).toHaveAttribute("href", "/tires?season=winter");
     // No place names (owner, 2026-12-05).
     await expect(dialog).not.toContainText(/Brampton|Ontario/);
 
-    await dialog.getByRole("button", { name: "Not now" }).click();
+    await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
     expect(await page.evaluate(() => window.localStorage.getItem("pw-winter-popup"))).not.toBeNull();
 
     // A reload inside the week: it does not come back.
     await page.reload();
     await settle(page);
-    await page.clock.runFor(3500);
+    await hydrated(page);
+    await page.clock.runFor(1500);
     await expect(page.locator("dialog.wpop")).toHaveCount(0);
   });
 
@@ -153,7 +175,8 @@ test.describe("winter pop-up", () => {
     await page.evaluate(() => window.localStorage.clear());
     await page.reload();
     await settle(page);
-    await page.clock.runFor(3500);
+    await hydrated(page);
+    await page.clock.runFor(1500);
     await expect(dialog).toBeVisible();
     await page.mouse.click(5, 5);
     await expect(dialog).toBeHidden();
@@ -167,7 +190,8 @@ test.describe("winter pop-up", () => {
       await page.clock.install({ time: WINTER });
       await page.goto(`${SITE}${path}`);
       await settle(page);
-      await page.clock.runFor(3500);
+      await hydrated(page);
+      await page.clock.runFor(1500);
       await expect(page.locator("dialog.wpop[open]"), path).toHaveCount(0);
     }
   });
@@ -176,6 +200,8 @@ test.describe("winter pop-up", () => {
     await openAt(page, "/wheels", WINTER);
     const dialog = page.locator("dialog.wpop");
     await expect(dialog).toBeVisible();
+    // Real time again for the navigation: the router's transition timers are faked otherwise.
+    await page.clock.resume();
     await dialog.getByRole("link").click();
     await expect(page).toHaveURL(/\/tires\?season=winter/);
     await expect(page.locator("dialog.wpop[open]")).toHaveCount(0);

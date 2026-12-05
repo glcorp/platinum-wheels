@@ -14,9 +14,10 @@ export const WINTER_LAST_MONTH = 3;
  *  admin or a product page. A path with a trailing slash is not one of these. */
 export const WINTER_POPUP_PATHS: readonly string[] = ["/", "/tires", "/wheels", "/accessories"];
 
-/** Opens this long after the page loads, so the first screen is readable and
- *  the photo has time to arrive. */
-export const WINTER_OPEN_DELAY_MS = 3000;
+/** Opens this long after the page loads: soon enough to feel immediate (owner,
+ *  2026-12-05: "it should come as soon as I enter the website"), late enough
+ *  that the photo, fetched from hydration, is usually in place. */
+export const WINTER_OPEN_DELAY_MS = 1000;
 
 /** After a visitor closes it, it stays away this long. */
 export const WINTER_DISMISS_DAYS = 7;

@@ -30,6 +30,13 @@ import { STARTING_PRICES } from "@/lib/site";
  * (hero 720 -> 575, so the finder's CTA ends 21px above the fold instead of
  * 124px below it).
  *
+ * D198 (owner, 2026-12-05: "after the header … there is no gap"): the top padding
+ * is the header's height plus 24px (`pt-23 sm:pt-28`, was `pt-17 sm:pt-22`).
+ * The top bar takes room from the hero's minimum height, so on a short screen
+ * the copy now grows the hero more often, and with no gap it sat flush under
+ * the header. The copy is bottom-anchored, so wherever the minimum height
+ * binds (1440x900, 390x844) the extra padding changes nothing.
+ *
  * D134 (owner, 2026-10-03): two starting-price tags under the lede. The hero
  * box keeps its `hero-fit` height at every measured size (768x1024 grows 1px,
  * CTA still 184px above the fold), but the copy is bottom-anchored, so
@@ -49,7 +56,7 @@ export function Hero() {
         "hero-fit-finder",
         // Insets: 16px mobile -> 48px desktop; bottom 100px -> 200px
         // (home.md:22 mobile, :21 desktop). Were the copy's absolute offsets.
-        "px-4 pt-17 pb-25 sm:px-12 sm:pt-22 sm:pb-50",
+        "px-4 pt-23 pb-25 sm:px-12 sm:pt-28 sm:pb-50",
         /* D128: on the shortest phones (`fold-minimal`, under 600px tall) the
            gap between the lede and the overlapping finder closes from 28px to
            16px (100 -> 88), which is the room the copy needs to clear the

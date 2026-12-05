@@ -2153,10 +2153,10 @@ dialog:modal {
                               less that row, so the CTA keeps its 12px above
                               the fold at 1440x900.
    A minimum: copy that needs more room still grows the hero (D91b).
-   D198: every height also gives back `--topbar-h`, the top bar's height
-   (`top-bar-sizer.tsx` measures it; `TopBar` writes an estimate for first
-   paint). With no bar the variable is unset and `0px` leaves every value
-   exactly as measured, so the CTA keeps its place on the first screen. */
+   D198: every height also gives back `--topbar-h`, the top bar's height (the
+   ticker is one fixed line, so `TopBar` writes it exactly: 40px, 36px from
+   720). With no bar the variable is unset and `0px` leaves every value exactly
+   as measured, so the CTA keeps its place on the first screen. */
 @utility hero-fit-finder {
   min-height: 720px;
   min-height: min(720px, calc(100svh - 300px - var(--topbar-h, 0px)));
@@ -2242,9 +2242,11 @@ dialog:modal {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
+  /* A solid winter-blue square with a heavy dark cross (owner, 2026-12-05:
+     "keep the cross as well in blue color not line"), not an outlined box. */
+  color: var(--on-winter);
+  background: var(--winter);
+  border: 1px solid var(--winter);
   border-radius: var(--radius-ctl);
 }
 
@@ -2409,5 +2411,71 @@ dialog:modal {
   .wpop[open] .wpop-tile::before,
   .wpop[open] .wpop-body > * {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Top bar ticker (D198), `top-bar-view.tsx` only.
+
+   Owner, 2026-12-05, pointing at feelsync.in: "it should be like a ticker".
+   Two identical tracks sit side by side and the pair slides left by exactly
+   one track's width, so the loop has no seam (the brand marquee's idiom,
+   D129). The duration is set per bar from its text length (`--topbar-seconds`)
+   to hold a steady pace. It pauses under a pointer (hover devices only) and
+   under keyboard focus. With reduced motion it stops: one copy of the message,
+   wrapping if it has to, in a bar that may then grow past its fixed height.
+   --------------------------------------------------------------------------- */
+.topbar-marquee {
+  display: flex;
+  flex: none;
+  width: max-content;
+  animation: topbar-scroll var(--topbar-seconds, 60s) linear infinite;
+}
+
+.topbar-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+@keyframes topbar-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: hover) {
+  .group:hover .topbar-marquee {
+    animation-play-state: paused;
+  }
+}
+
+.group:focus-visible .topbar-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-row {
+    height: auto;
+    min-height: 2.25rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .topbar-marquee {
+    animation: none;
+    width: auto;
+  }
+
+  .topbar-track[aria-hidden="true"],
+  .topbar-item:not(:first-child) {
+    display: none;
+  }
+
+  .topbar-item > span:first-child {
+    white-space: normal;
+  }
+
+  .topbar-item > span:last-child {
+    display: none;
   }
 }

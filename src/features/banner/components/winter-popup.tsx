@@ -28,8 +28,8 @@ import {
    When it shows: November 1 to March 31 (Eastern time), on `/`, `/tires`,
    `/wheels` and `/accessories` only, once, 3 seconds after the page loads,
    never over another open dialog, and not again for 7 days after a visitor
-   closes it. It closes with the cross, Escape, Not now, a click outside, the
-   link, or by leaving those pages. All of it is client-side, so the pages that
+   closes it. It closes with the cross, Escape, a click outside, the link, or by
+   leaving those pages (owner, 2026-12-05: no Not now button). All of it is client-side, so the pages that
    carry it stay static and the season turns over without a deploy.
 
    A native `<dialog>` opened with `showModal()`: the browser gives the focus
@@ -119,7 +119,7 @@ export function WinterPopup() {
       }}
     >
       <button type="button" onClick={close} aria-label="Close" className="wpop-x">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5 fill-none stroke-current" strokeWidth="2">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth="3">
           <path d="M5 5l14 14M19 5L5 19" />
         </svg>
       </button>
@@ -186,13 +186,6 @@ export function WinterPopup() {
             </svg>
           </span>
         </Link>
-        <button
-          type="button"
-          onClick={close}
-          className="text-ink-dim text-15 min-h-11 self-center underline underline-offset-4 sm:self-start"
-        >
-          Not now
-        </button>
       </div>
     </dialog>
   );
