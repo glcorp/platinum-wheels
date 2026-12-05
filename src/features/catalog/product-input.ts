@@ -295,7 +295,7 @@ function parsePrice(fields: Fields): number | null {
     return null;
   }
   // A price of zero is a vendor's blank, not a price: stored as "no price",
-  // so the storefront reads `Inquire for price` instead of `from $0`.
+  // so the storefront reads `Price on request` instead of `from $0`.
   return price === 0 ? null : price;
 }
 

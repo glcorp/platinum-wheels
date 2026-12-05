@@ -151,11 +151,11 @@ export function CartSummary({
       >
         {productCount(products)}
       </h2>
-      {/* Owner's wording, 2026-10-04 (D140): replaces the quote band's drawn
-          promise and the "No payment is taken here." lead-in. */}
+      {/* Owner's wording, 2026-10-04 (D140), reworded 2026-10-26 (D197): replaces
+          the quote band's drawn promise and the "No payment is taken here."
+          lead-in. */}
       <p className="text-ink-muted text-15 leading-body sm:text-16">
-        We check the fitment, confirm stock, and reply within 1-2 business
-        days.
+        We&apos;ll confirm fitment, check latest offers and reply back.
       </p>
       <div className="flex flex-col gap-2 sm:gap-2.5">
         <Button

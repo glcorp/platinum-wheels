@@ -4,7 +4,7 @@
  * Business rule (docs/decisions.md §7, DESIGN.md §3 "Numerals"): every price is
  * prefixed `from`, the amount is Barlow 700 tabular in `--text`, and the quoted
  * figure is per tire, before tax and install. Prices are NEVER accent-coloured,
- * the `$` is full size and there are no cents — which is why this component takes
+ * the `$` is full size and the cents (D197; none before) are plain digits — which is why this component takes
  * a number and formats it itself. A caller cannot hand it a pre-formatted
  * string, so it cannot smuggle in `¢`, a superscript span or a shrunken `$`:
  * the whole figure is one text node in one `numeral` span.
@@ -29,11 +29,10 @@ type PriceContext = "card" | "pdp";
 
 export interface PriceProps {
   /**
-   * The amount. Rendered in whole units, without cents, by design: a catalogue
-   * price of `108.77` reads `$109`.
+   * The amount. Rendered with cents (D197): `108.77` reads `$108.77`.
    *
    * `null` = the catalogue has no price for this product (D105b). The row then
-   * reads `Inquire for price` in the `from` label's own type, at the height
+   * reads `Price on request` (D197; was `Inquire for price`) in the `from` label's own type, at the height
    * the amount would have taken, so a card with no price lines up with its
    * neighbours. Undrawn, so new copy under `.claude/rules/ui.md` "Copy".
    */
@@ -55,18 +54,20 @@ export interface PriceProps {
   className?: string;
 }
 
-/* Whole dollars, grouped, never a fraction. `maximumFractionDigits: 0` is the
-   mechanism behind DESIGN.md §7 "Don't … superscript cents": there are no cents
-   to superscript. en-CA grouping: the amounts are Canadian dollars even though
-   the code is no longer rendered beside them (D77). */
+/* Dollars and cents, grouped (D197, amends D109(4)): a computed price keeps its
+   cents, because a lug nut costs $0.41 and whole dollars would print `$0`.
+   Cents are plain digits in the same text node and size as the dollars, never
+   superscript, so DESIGN.md §7 "Don't … superscript cents" still holds.
+   en-CA grouping: the amounts are Canadian dollars even though the code is no
+   longer rendered beside them (D77). */
 const WHOLE_UNITS = new Intl.NumberFormat("en-CA", {
   useGrouping: true,
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
 /**
- * `$129` — the artboard string (home-desktop.html:216 card price;
+ * `$129.00` (cents since D197) — the artboard string (home-desktop.html:216 card price;
  * product-desktop.html:110 buy-panel price) minus its ` CAD` suffix, per D77.
  * One text node: the `$` and the digits share one span and one size.
  */
@@ -135,7 +136,7 @@ export function Price({
     return (
       <div className={cx("flex items-center", style.noPrice, className)}>
         <span className={cx("label text-ink-muted", style.prefix)}>
-          Inquire for price
+          Price on request
         </span>
       </div>
     );

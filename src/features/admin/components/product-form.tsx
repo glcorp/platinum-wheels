@@ -64,6 +64,7 @@ import {
   CATEGORY_PLURAL,
   SEASON_LABEL,
   accessoryKindLabel,
+  displayPrice,
 } from "../product-display";
 import {
   PRODUCT_FORM_INITIAL_STATE,
@@ -578,6 +579,9 @@ export interface ProductFormProps {
   /** Edit only: the cheapest vendor price as saved, shown above the sources
    *  (D125). `null` or absent when no vendor gave one. */
   lowestVendorPrice?: LowestVendorPrice | null;
+  /** Edit only: the price customers see as saved (`products.price`, D197);
+   *  `null` reads `Price on request`. Absent on create. */
+  shownPrice?: number | null;
 }
 
 export function ProductForm({
@@ -589,6 +593,7 @@ export function ProductForm({
   vendors,
   csrfToken,
   lowestVendorPrice = null,
+  shownPrice,
 }: ProductFormProps) {
   const router = useRouter();
   const action = mode === "create" ? createProductAction : updateProductAction;
@@ -739,7 +744,7 @@ export function ProductForm({
               errors={errors}
               inputMode="decimal"
               placeholder="129.99"
-              hint="Blank shows Inquire for price."
+              hint="Blank uses the cheapest vendor cost plus the category margin."
             />
             <TextField
               fieldKey="gtin"
@@ -750,6 +755,14 @@ export function ProductForm({
               maxLength={PRODUCT_LIMITS.shortText}
             />
           </Pair>
+          {shownPrice !== undefined ? (
+            <p className="text-ink-muted -mt-2 text-14 leading-body">
+              {"Shown to customers: "}
+              <span className="text-ink font-bold">
+                {shownPrice === null ? "Price on request" : displayPrice(shownPrice)}
+              </span>
+            </p>
+          ) : null}
           {/* Tires carry none: the vendors' tire codes were size and store
               codes (D142). */}
           {category === "tires" ? null : (

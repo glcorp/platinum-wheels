@@ -163,6 +163,7 @@ rather than replaced by an auth system. Since D105b the folder also holds the pr
 
 | ID | Date | Decision | Why | Authority |
 |---|---|---|---|---|
+| D197 | 2026-12-05 | `Display price` reads and writes `products.price_override`; blank derives the price from the cheapest vendor cost plus the category margin. The edit page shows `Shown to customers: $X` (or `Price on request`) from `products.price`; the list card shows `products.price`. The product list gains a `No price` filter (`no_price=1`, `products.price is null`), carried by `Change all matching` | The owner wants the list of products that read `Price on request` | Owner, root D197 |
 | D89 | 2026-09-21 | Admin is authored with no artboard; Track Night tokens reused, no new theme | The design export covers three storefront routes; a second design system is unaffordable before Oct 15 | Owner |
 | D90 | 2026-09-21 | Subdomain rewrite deferred; routes ship at `/admin` | A preview deployment resolves one `*.vercel.app` host, so a host-keyed rule cannot be tested there | Owner |
 | D91 | 2026-09-21 | Stub cookie gate, username + password, one shared credential, lands on the builder | One shop, no staff accounts; real auth needs a backend that is deferred | Owner |

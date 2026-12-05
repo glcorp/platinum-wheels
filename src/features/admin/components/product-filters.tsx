@@ -120,6 +120,14 @@ export function ProductFilters({
       >
         Only products with no photo
       </Checkbox>
+      <Checkbox
+        id="product-filter-no-price"
+        name={PRODUCT_LIST_PARAM.noPrice}
+        value="1"
+        defaultChecked={query.noPrice === true}
+      >
+        Only products with no price (shown as Price on request)
+      </Checkbox>
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" variant="secondary" size="compact">
           Apply

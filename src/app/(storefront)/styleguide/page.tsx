@@ -616,7 +616,7 @@ export default function StyleguidePage() {
             No photo · no price and all-weather · neither · no photo and
             unavailable. A product with no photo shows its brand on a neutral
             tile in the same square, and one with no price reads{" "}
-            <code className="text-ink">Inquire for price</code> at the height
+            <code className="text-ink">Price on request</code> at the height
             the amount would take, so both line up with their neighbours.
           </p>
           <div className="mt-10 grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-4">

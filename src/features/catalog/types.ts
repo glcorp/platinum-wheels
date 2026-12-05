@@ -169,7 +169,7 @@ export interface Product {
   size: string;
   /**
    * The number to show, or `null` when the catalogue has none, in which case
-   * `Price` reads `Inquire for price`. `Price` rounds to whole units, so a
+   * `Price` reads `Price on request`. `Price` rounds to whole units, so a
    * caller can never reintroduce cents, a shrunken `$` or superscript
    * (`src/components/ui/price.tsx`, `docs/decisions.md` §7).
    */
@@ -203,6 +203,12 @@ export interface Product {
    * `discontinued` is not. There is no stock count behind it.
    */
   available: boolean;
+  /**
+   * An accessory sold as a pack of this many (more than 1): the vendor's cost,
+   * and so the price, is for the whole pack, so the price unit reads `set`
+   * (D197). Absent otherwise.
+   */
+  packOf?: number;
   /**
    * Wheel-only facts: diameter, width, bolt pattern, offset, finish.
    * Present iff `category === "wheels"` (D58). The rail filters on the first

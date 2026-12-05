@@ -250,6 +250,9 @@ export function toProduct(
         size: cardSizeLine(product),
         badges: [],
         threePeakMountainSnowflake: false,
+        ...(product.specs !== null && product.specs.packQuantity !== null && product.specs.packQuantity > 1
+          ? { packOf: product.specs.packQuantity }
+          : {}),
         accessoryType:
           product.specs === null
             ? undefined

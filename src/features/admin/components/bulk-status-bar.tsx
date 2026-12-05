@@ -112,6 +112,7 @@ export function BulkStatusBar({
     if (filter.accessoryType) formData.set(PRODUCT_STATUS_FIELD.filterAccessoryType, filter.accessoryType);
     if (filter.rim !== undefined) formData.set(PRODUCT_STATUS_FIELD.filterRim, String(filter.rim));
     if (filter.noPhoto) formData.set(PRODUCT_STATUS_FIELD.filterNoPhoto, "1");
+    if (filter.noPrice) formData.set(PRODUCT_STATUS_FIELD.filterNoPrice, "1");
     const products = total === 1 ? "1 product" : `${total.toLocaleString("en-CA")} products`;
     if (!window.confirm(`Change all ${products} this list matches, on every page, to ${targetLabel()}?`)) return;
     startTransition(() => formAction(formData));

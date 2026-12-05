@@ -617,13 +617,13 @@ export function ProductCard({
             `from` · `$129` · `/ tire` (`docs/decisions.md` §7; the drawn
             ` CAD` is dropped site-wide by D77). */}
         {/* D122: no price row at all while prices are switched off, not even
-            `Inquire for price`; the CTA keeps its bottom pin (`mt-auto`). */}
+            `Price on request`; the CTA keeps its bottom pin (`mt-auto`). */}
         {PRICES_VISIBLE ? (
           <Price
             amount={price}
             context="card"
             unavailable={!available}
-            unit={configFor(product).unit.card}
+            unit={product.packOf ? "/ set" : configFor(product).unit.card}
             className="mt-1"
           />
         ) : null}
