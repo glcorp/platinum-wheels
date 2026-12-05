@@ -9,6 +9,7 @@ must be recorded exactly once. Delete it and the payment-link builder goes back 
 Since D105b it also holds the catalogue: products, their specs, images and vendor sources.
 
 ## Owns
+- [`site-schema.ts`](site-schema.ts) — `top_bar` (D198, migration `0011`): one row, `id` pinned to 1, `enabled`, `text` (90), `link` (300), `color` (four values), `updated_at`. CHECKs repeat the limits in `src/features/banner/types.ts`. Re-exported from `schema.ts`.
 
 - [`schema.ts`](schema.ts) — three tables (`payment_links`, `payment_attempts`, `payment_events`), five
   enums, one sequence. Every money invariant is a CHECK or a unique index here, not an `if` in a feature.

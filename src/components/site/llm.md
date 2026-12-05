@@ -13,6 +13,7 @@ would mean fixing parity twice.
 undesigned route and the global 404 (`src/app/not-found.tsx:2`).
 
 ## Owns
+- **`site-header.tsx` renders the top bar (D198).** `<TopBar />` (`src/features/banner/`) sits before the `<header>` in normal flow, so it scrolls away and the header stays pinned. To make that work the `over-hero` variant is `sticky top-0` with a negative bottom margin equal to its height, not `fixed` (DEVIATIONS #150): a fixed header would cover the bar at scroll 0. With no bar the page is unchanged.
 - [`site-header.tsx`](site-header.tsx) — Server Component, named export `SiteHeader`. Props:
   `{ variant: "over-hero" | "solid"; active?: "tires" | "wheels" | "accessories" | "contact" }`
   (`active` omitted means **no current item** since D93b — it defaulted to `"tires"`, which marked Tires current on `/about`, `/privacy`, `/terms` and every 404; routes that have an item pass it, and the current link carries `aria-current="true"` in the header and the drawer). Renders `<header><nav aria-label="Primary">`: logo (`next/image`,

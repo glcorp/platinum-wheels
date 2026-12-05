@@ -55,6 +55,7 @@
   --winter: #7fe3f0;
   --winter-edge: #3fb8ca;
   --on-winter: #0b0b0d;
+  --winter-panel: #10262a; /* D198: the winter pop-up's tire thumbnail ground, --winter at ~12% over --bg */
   --all-season: #d9c29a;
   --on-season: #0b0b0d;
 
@@ -136,6 +137,7 @@
 
   --color-winter: var(--winter);
   --color-on-winter: var(--on-winter);
+  --color-winter-panel: var(--winter-panel);
   --color-winter-edge: var(--winter-edge);
   --color-on-season: var(--on-season);
   --color-all-season: var(--all-season);
@@ -2150,22 +2152,262 @@ dialog:modal {
      desktop                  the switch row: the drawn hero is the viewport
                               less that row, so the CTA keeps its 12px above
                               the fold at 1440x900.
-   A minimum: copy that needs more room still grows the hero (D91b). */
+   A minimum: copy that needs more room still grows the hero (D91b).
+   D198: every height also gives back `--topbar-h`, the top bar's height
+   (`top-bar-sizer.tsx` measures it; `TopBar` writes an estimate for first
+   paint). With no bar the variable is unset and `0px` leaves every value
+   exactly as measured, so the CTA keeps its place on the first screen. */
 @utility hero-fit-finder {
   min-height: 720px;
-  min-height: min(720px, calc(100svh - 300px));
+  min-height: min(720px, calc(100svh - 300px - var(--topbar-h, 0px)));
 
   @media (min-height: 500px) and (max-height: 679.98px) {
-    min-height: min(720px, calc(100svh - 250px));
+    min-height: min(720px, calc(100svh - 250px - var(--topbar-h, 0px)));
   }
 
   @media (min-width: 720px) {
     min-height: 760px;
-    min-height: min(760px, calc(100svh - 160px));
+    min-height: min(760px, calc(100svh - 160px - var(--topbar-h, 0px)));
   }
 
   @media (min-width: 1100px) {
     min-height: 900px;
-    min-height: min(900px, calc(100svh - 60px));
+    min-height: min(900px, calc(100svh - 60px - var(--topbar-h, 0px)));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Winter pop-up (D198, DEVIATIONS #151) — `winter-popup.tsx` only.
+
+   The approved design (design/reports/top-bar-and-winter-popup.md): a winter
+   photo, a translucent 7 °C card and one link. Below 720px it is a bottom
+   sheet that slides up, from 720px a centred dialog that fades and rises. The
+   native `<dialog>` is the panel; nothing sits between it and its two columns,
+   so a click that lands on the dialog itself is a click on the backdrop.
+
+   EXCEPTION TO THE FLAT STYLE, by the owner's word (2026-12-05: "make it
+   translucent, give it some shadow borders, add some animations and
+   transitions"): `.wpop-tile` is the only place in the storefront with a drop
+   shadow and a see-through fill. Its literal `rgba()` values are the page
+   ground (#0b0b0d at 72%, dark enough that aqua and white text stay readable
+   over bright snow), the winter aqua edge (#7fe3f0 at 42%), a black shadow at
+   45% and a white inner highlight at 14%. No backdrop blur: that stays banned.
+
+   Entrance, about 1.2 seconds in all: sheet or dialog 300ms, photo settling in
+   from a 7% zoom, the card rising in at 380ms, its aqua top line drawing
+   across at 560ms, then the text rising one line after another at 60ms
+   steps. The number's count-down is in the component. Reduced motion removes
+   every animation outright: the `*` kill below sets durations but not delays,
+   which would leave the staggered pieces hidden.
+   --------------------------------------------------------------------------- */
+.wpop {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  overflow: clip;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-width: 1px 0 0;
+}
+
+.wpop:not([open]) {
+  display: none;
+}
+
+.wpop::backdrop {
+  background: var(--scrim-mid);
+}
+
+.wpop-photo {
+  position: relative;
+  /* 164px, not 150: the card sits at the bottom right on a phone, clear of the
+     car and of the close button, and needs the height to clear both. */
+  height: 164px;
+  background: var(--winter-panel);
+  overflow: hidden;
+}
+
+.wpop-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+}
+
+.wpop-tile {
+  background: rgba(11, 11, 13, 0.72);
+  border: 1px solid rgba(127, 227, 240, 0.42);
+  border-radius: var(--radius-ctl);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(244, 244, 245, 0.14);
+  overflow: hidden;
+}
+
+.wpop-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--winter);
+  transform-origin: left;
+}
+
+.wpop-cta {
+  transition:
+    background-color var(--duration-feedback) var(--ease-card),
+    border-color var(--duration-feedback) var(--ease-card);
+}
+
+.wpop-cta-thumb,
+.wpop-cta-arrow {
+  transition: transform var(--duration-state) var(--ease-card);
+}
+
+@media (min-width: 720px) {
+  .wpop {
+    inset: 0;
+    margin: auto;
+    width: min(920px, calc(100vw - 48px));
+    max-height: calc(100dvh - 48px);
+    border-width: 1px;
+    display: grid;
+    grid-template-columns: 48% 1fr;
+  }
+
+  .wpop:not([open]) {
+    display: none;
+  }
+
+  .wpop-photo {
+    height: auto;
+    min-height: min(520px, calc(100dvh - 48px));
+  }
+}
+
+@media (hover: hover) {
+  .wpop-cta:hover {
+    background-color: #0e1d20;
+  }
+
+  .wpop-cta:hover .wpop-cta-thumb {
+    transform: scale(1.06) rotate(-3deg);
+  }
+
+  .wpop-cta:hover .wpop-cta-arrow {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes wpop-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes wpop-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes wpop-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wpop-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes wpop-sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes wpop-settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+
+.wpop[open] {
+  animation: wpop-sheet 300ms var(--ease-arrive);
+}
+
+.wpop[open]::backdrop {
+  animation: wpop-fade 200ms ease-out;
+}
+
+.wpop[open] .wpop-photo img {
+  animation: wpop-settle 1200ms var(--ease-arrive);
+}
+
+.wpop[open] .wpop-tile {
+  animation: wpop-rise 460ms var(--ease-arrive) 380ms both;
+}
+
+.wpop[open] .wpop-tile::before {
+  animation: wpop-sweep 760ms var(--ease-arrive) 560ms both;
+}
+
+.wpop[open] .wpop-body > * {
+  animation: wpop-rise 420ms var(--ease-arrive) both;
+}
+
+.wpop[open] .wpop-body > :nth-child(1) {
+  animation-delay: 160ms;
+}
+
+.wpop[open] .wpop-body > :nth-child(2) {
+  animation-delay: 220ms;
+}
+
+.wpop[open] .wpop-body > :nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.wpop[open] .wpop-body > :nth-child(4) {
+  animation-delay: 340ms;
+}
+
+.wpop[open] .wpop-body > :nth-child(5) {
+  animation-delay: 400ms;
+}
+
+@media (min-width: 720px) {
+  .wpop[open] {
+    animation: wpop-pop 300ms var(--ease-arrive);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wpop[open],
+  .wpop[open]::backdrop,
+  .wpop[open] .wpop-photo img,
+  .wpop[open] .wpop-tile,
+  .wpop[open] .wpop-tile::before,
+  .wpop[open] .wpop-body > * {
+    animation: none;
   }
 }

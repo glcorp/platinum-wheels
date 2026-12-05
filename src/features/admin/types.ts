@@ -36,6 +36,8 @@ export const ADMIN_ROUTES = {
   paymentLinks: "/payment-links",
   products: "/products",
   newProduct: "/products/new",
+  /** The storefront top bar (D198). */
+  topBar: "/top-bar",
 } as const;
 
 /** `/products/<id>`, the product edit page. */

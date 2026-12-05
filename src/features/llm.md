@@ -8,6 +8,7 @@ D33 extends the list with `home`. Routes under `src/app/(storefront)/` stay thin
 composition only, `docs/decisions.md:62`); this is where the actual page content lives.
 
 ## Owns
+- [`banner/`](banner/llm.md) — **built** 2026-12-05 (D198). The storefront top bar (four admin settings: show, text, link, colour; one `top_bar` row) and the fixed winter pop-up (no settings). `components/top-bar*.tsx` render above the header; `components/winter-popup.tsx` is a leaf island mounted by `src/app/(storefront)/layout.tsx`. Its own `llm.md`.
 - [`catalog/`](catalog/llm.md) — **built.** The shared product domain (D37): `Product`/`ProductBadge`,
   `ProductCard`, and the nine-SKU seed (D29 featured four, D43 all nine). Its own `llm.md`.
 - [`finder/`](finder/llm.md) — **built** at `page home`, 2026-09-20 (`finder/llm.md:10`). The

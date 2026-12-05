@@ -301,6 +301,7 @@ try {
     "e2e/sku",
     "vendor-codes",
     "accessory-types",
+    "top-bar",
     "--project=chromium-1440",
     // One retry, reported as "flaky" and never hidden: a 130-test run on a loaded
     // laptop has produced a single unreproduced miss (`tests/llm.md` Open).
