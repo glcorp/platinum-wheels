@@ -4,6 +4,10 @@ import { Button } from "@/components/ui/button";
 import { CATEGORY_CONFIG } from "@/features/catalog/categories";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import type { Product } from "@/features/catalog/types";
+import {
+  AccessoryTypeRow,
+  accessoryTypeOptions,
+} from "@/features/results/components/accessory-type-row";
 import { DiameterStrip } from "@/features/results/components/diameter-strip";
 import { LoadMoreLanding } from "@/features/results/components/load-more-landing";
 import {
@@ -277,6 +281,8 @@ export function ResultsGrid({ view }: ResultsGridProps) {
      count `<p>` are rendered unconditionally and only their content branches;
      that is what keeps the live region a single, stable DOM node. */
   const empty = view.total === 0;
+  /* D195: the accessory types above the heading, below 1100px. */
+  const typeOptions = accessoryTypeOptions(view);
 
   /* One window at every width — 6 best + 3 similar, the desktop artboard's own
      counts (D47(7)). The lists arrive already cut to that window: the
@@ -367,8 +373,11 @@ export function ResultsGrid({ view }: ResultsGridProps) {
           grid shell owns the padding and SECTION zeroes this one. */}
       <section
         data-probe={empty ? "empty" : "best"}
-        className={`${SECTION} pt-10`}
+        className={`${SECTION} ${typeOptions === null ? "pt-10" : "pt-6"}`}
       >
+        {typeOptions === null ? null : (
+          <AccessoryTypeRow view={view} options={typeOptions} />
+        )}
         <div className={HEAD_STACK}>
           <h1
             data-probe={empty ? "empty-heading" : "best-heading"}
