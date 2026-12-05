@@ -22,7 +22,7 @@ import { SHOP_DATE_TIME } from "@/lib/time";
    it never changes the status (notify only).
    --------------------------------------------------------------------------- */
 
-/** Brampton time, like every date the application shows (`@/lib/time`). */
+/** Eastern time, like every date the application shows (`@/lib/time`). */
 const DATE = SHOP_DATE_TIME;
 
 const STATE_LABEL = {

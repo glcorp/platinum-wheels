@@ -39,7 +39,7 @@ Server Actions and the emails.
   env reads, so a preview can call them. One dark 600px table, inline styles, `bgcolor` beside every
   background, no gradients or images (the goodwill site's inquiry emails). **Every visitor or catalogue
   value goes through `esc()`, attributes included**; a URL is a link only when it starts with `http`.
-  Times are Brampton time (`SHOP_DATE_TIME`); the consent record keeps the ISO string. The phone is
+  Times are Eastern time (`SHOP_DATE_TIME`); the consent record keeps the ISO string. The phone is
   `PRIMARY_CONTACT` only, no person's name. **The plain-text alert prints the visitor's name, email and
   phone on one line each** (`textLine()`: every line-break character becomes a space), so a crafted
   post cannot forge `Consented: YES` lines in the CASL record (QA CART-5, D184).
@@ -53,7 +53,7 @@ Server Actions and the emails.
   the earlier ones; a full cart lists every sent request below it. Also exports `CartEmpty`,
   `CartSummary`, `CartRemovedNote` for `/styleguide`.
 - `components/sent-requests.tsx` — `SentRequestList` (a titled list of sent requests, each with its
-  Brampton time and products, optional `Clear sent requests`), `SentLines` (one request's products,
+  Eastern time and products, optional `Clear sent requests`), `SentLines` (one request's products,
   linked to their pages), `sentLabel()` (`Sent Oct 11, 2026, 3:42 p.m. ET`: the zone is named, only here,
   D185) and `CLEAR_LABEL` (D162). Every text of a stored request wraps anywhere (`wrap-anywhere`), so a
   290-character token cannot widen `/cart` (QA CART-3, D184). No `"use client"`: rendered inside

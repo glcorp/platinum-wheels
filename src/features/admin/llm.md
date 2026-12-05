@@ -60,7 +60,7 @@ rather than replaced by an auth system. Since D105b the folder also holds the pr
   Since D125 also `vendorPriceLabel()` (`$388.12`, cents always), `lowestVendorPrice()` and
   `extraSpecsText()` (one `Label: value` per line). Client-safe.
 - [`storefront-link.ts`](storefront-link.ts) — the View on site URL from env `STOREFRONT_URL` (D116).
-- [`greeting.ts`](greeting.ts) — the home's greeting, one plain line per Brampton-time band (D118; the
+- [`greeting.ts`](greeting.ts) — the home's greeting, one plain line per Eastern-time band (D118; the
   rotating lines were cut to one by D140). Copy the owner may rewrite.
 - [`components/product-form.tsx`](components/product-form.tsx) — client island, create and edit, all three
   categories, brand and vendor dropdowns, source rows. Remounts its fields after every answer. D125: an
@@ -137,7 +137,7 @@ rather than replaced by an auth system. Since D105b the folder also holds the pr
 - Credentials live only in Vercel env vars: `ADMIN_USERNAME`, `ADMIN_SESSION_SECRET` (32+ characters),
   `ADMIN_PASSWORD_HASH` from `npm run admin:hash-password` (or `ADMIN_PASSWORD` until that is set).
 - The password is never echoed back to the client, in any state.
-- **Every date and time is Brampton's** (D118): format through `@/lib/time`, never with a zone typed here.
+- **Every date and time is Eastern time** (D118): format through `@/lib/time`, never with a zone typed here.
 - **Brands and vendors are picked from the catalogue's own** (D116): dropdowns on the form, and the create
   and update actions refuse any other spelling. **A brand must already be on a product of the same
   category** (D127b), on the form and in the actions. There is no way to add a new brand or vendor once the

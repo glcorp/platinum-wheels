@@ -87,11 +87,40 @@ test("robots.txt answers on the canonical host and matches the flag", async ({ r
   expect(res.status()).toBe(200);
   const body = await res.text();
   if (INDEXING) {
-    expect(body).toMatch(/^Allow: \/$/m);
-    // Open, except the filter URLs of the three category pages: a query string
-    // there is a search, and the clean path is the only address (D112).
-    const disallowed = [...body.matchAll(/^Disallow: (.*)$/gm)].map((m) => m[1]);
-    expect(disallowed).toEqual(["/tires?", "/wheels?", "/accessories?"]);
+    // One group per blank-line block: its user agents and its rules.
+    const groups = body
+      .split(/\n\s*\n/)
+      .map((block) => ({
+        agents: [...block.matchAll(/^User-Agent: (.*)$/gm)].map((m) => m[1]),
+        allow: [...block.matchAll(/^Allow: (.*)$/gm)].map((m) => m[1]),
+        disallow: [...block.matchAll(/^Disallow: (.*)$/gm)].map((m) => m[1]),
+      }))
+      .filter((group) => group.agents.length > 0);
+
+    // Everyone else: open, except the filter URLs of the three category pages
+    // (a query string there is a search, and the clean path is the only
+    // address, D112), and since D194 the site search and any query string on
+    // a product page.
+    const everyone = groups.find((group) => group.agents.includes("*"));
+    expect(everyone?.allow).toEqual(["/"]);
+    expect(everyone?.disallow).toEqual([
+      "/tires?",
+      "/wheels?",
+      "/accessories?",
+      "/search",
+      "/products/*?",
+    ]);
+
+    // AI-training and SEO-tool crawlers are kept off the whole site (D194);
+    // the search engines are never named, so they keep the rules above.
+    const blocked = groups.find((group) => group.agents.includes("GPTBot"));
+    expect(blocked?.disallow).toEqual(["/"]);
+    expect(blocked?.allow).toEqual([]);
+    expect(blocked?.agents).toEqual(expect.arrayContaining(["ClaudeBot", "CCBot", "AhrefsBot", "SemrushBot"]));
+    const named = groups.flatMap((group) => group.agents);
+    for (const engine of ["Googlebot", "Bingbot", "Applebot", "OAI-SearchBot", "PerplexityBot"]) {
+      expect(named, engine).not.toContain(engine);
+    }
     expect(body).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   } else {
     expect(body).toMatch(/^Disallow: \/$/m);
@@ -289,7 +318,7 @@ test("a 404 is noindex and carries no canonical", async ({ request }) => {
 
 /** Never published, by owner ruling (D112): no street address and no opening
  *  hours (there is no shop), no price or offer, and no invented social proof.
- *  The organisation's `address` is city, province and country only. */
+ *  The organisation's `address` is the country only (D196). */
 const FORBIDDEN_KEYS = [
   "streetAddress",
   "postalCode",
@@ -308,6 +337,12 @@ const FORBIDDEN_KEYS = [
   "review",
 ];
 
+test("the About page names Canada and never a city (D196)", async ({ request }) => {
+  const html = await (await get(request, "/about")).text();
+  expect(html).not.toMatch(/brampton/i);
+  expect(html).toContain("Tires, wheels and accessories across Canada.");
+});
+
 test("the home page describes an online store: no street address, no opening hours", async ({ request }) => {
   const nodes = jsonLd(await (await get(request, "/")).text());
   const org = nodes.find((node) => node["@type"] === "OnlineStore");
@@ -325,13 +360,14 @@ test("the home page describes an online store: no street address, no opening hou
   // Where the business is based, and nothing a customer could travel to.
   expect(org!.address).toEqual({
     "@type": "PostalAddress",
-    addressLocality: "Brampton",
-    addressRegion: "ON",
     addressCountry: "CA",
   });
 
   const keys = keysDeep(nodes);
   for (const key of FORBIDDEN_KEYS) expect(keys.has(key), `forbidden key "${key}"`).toBe(false);
+
+  // D196: no Brampton anywhere in the structured data.
+  expect(JSON.stringify(nodes)).not.toMatch(/brampton/i);
 
   // The phone hours appear only as contact hours, on the contact points.
   // D161: one number, no names.

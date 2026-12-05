@@ -161,7 +161,7 @@ export const PAYMENT_LINK_ID_FIELD = "link_id";
 
 /**
  * Fixed currency. The storefront is CAD throughout (`src/lib/site.ts`
- * `priceNote`, every `Product.currency`), the shop is in Brampton, and no
+ * `priceNote`, every `Product.currency`), the shop is in Canada, and no
  * artboard or decision anywhere contemplates a second currency. Rendered, not
  * selectable — a currency select would be a field the owner never changes.
  */

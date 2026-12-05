@@ -1,6 +1,6 @@
 # Platinum Wheels and Tire Solutions — Design System
 
-Brampton, Ontario · tires, wheels, accessories · consumer retail
+Online, across Canada · tires, wheels, accessories · consumer retail
 Family: **Cinematic Dark** · Theme: **Track Night (B)** · Accent: **Acid Lime `#C9F23A`** · Type: **Barlow Condensed / Barlow**
 
 Track Night is the shipped identity. Three alternates were built and reviewed alongside it — Midnight Platinum (chrome accent, Michroma display), Showroom Light (light ground), Ember Garage (orange accent) — and remain in `Storefront Mockups.dc.html` behind the Theme tweak for reference only. Everything below describes Track Night; do not mix tokens across themes.
@@ -312,7 +312,7 @@ Breakpoints: **≥1320** (container caps), **1100**, **720**, **400**. Artboards
 Paste this block into any prompt that should produce Platinum Wheels UI.
 
 ```
-You are designing for Platinum Wheels and Tire Solutions (Brampton, Ontario — tires, wheels, accessories).
+You are designing for Platinum Wheels and Tire Solutions (across Canada, online — tires, wheels, accessories).
 Style family: Cinematic Dark, theme "Track Night". Use only these tokens.
 
 GROUND: page #0B0B0D (--bg). Cards #16161A (--surface) with 1px #1F1F24 border. Inputs/nested #1F1F24 (--surface-2) with 1px #35353B.
@@ -346,7 +346,7 @@ Same treatment for a $99 tire and a $1,900 wheel.
 
 ```
 Platinum Wheels
-Wheels, tires & accessories in Brampton, ON
+Wheels, tires & accessories across Canada
 
 Inderpal Singh   647-989-6178
 Harman Singh     365-998-0990
