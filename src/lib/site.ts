@@ -19,12 +19,14 @@ export const SITE = {
   name: "Platinum Wheels",
   legalName: "Platinum Wheels and Tire Solutions Inc.",
   tagline: "Wheels, tires & accessories across Canada",
-  city: "Brampton",
-  province: "ON",
+  /** Where the business is, as every visitor, search engine and staff member
+   *  reads it. A country and nothing finer: the client wants no city on the
+   *  site (D196, 2026-12-05), which replaced the `city` and `province` fields
+   *  D190 had kept. */
+  location: "Canada",
   /** Who the shop sells to. D163 (2026-10-11) had "the GTA and surrounding
    *  areas"; the client then said "across Canada" (2026-10-21, D190), which
-   *  replaces it. Read in running text after "serving". The address stays the
-   *  city (`city`, `province`). */
+   *  replaces it. Read in running text after "serving". */
   serviceArea: "customers across Canada",
   email: "sales@platinumwheels.ca",
   hours: "Every day, 9 am to 8 pm",

@@ -289,7 +289,7 @@ test("a 404 is noindex and carries no canonical", async ({ request }) => {
 
 /** Never published, by owner ruling (D112): no street address and no opening
  *  hours (there is no shop), no price or offer, and no invented social proof.
- *  The organisation's `address` is city, province and country only. */
+ *  The organisation's `address` is the country only (D196). */
 const FORBIDDEN_KEYS = [
   "streetAddress",
   "postalCode",
@@ -308,6 +308,12 @@ const FORBIDDEN_KEYS = [
   "review",
 ];
 
+test("the About page names Canada and never a city (D196)", async ({ request }) => {
+  const html = await (await get(request, "/about")).text();
+  expect(html).not.toMatch(/brampton/i);
+  expect(html).toContain("Tires, wheels and accessories across Canada.");
+});
+
 test("the home page describes an online store: no street address, no opening hours", async ({ request }) => {
   const nodes = jsonLd(await (await get(request, "/")).text());
   const org = nodes.find((node) => node["@type"] === "OnlineStore");
@@ -325,13 +331,14 @@ test("the home page describes an online store: no street address, no opening hou
   // Where the business is based, and nothing a customer could travel to.
   expect(org!.address).toEqual({
     "@type": "PostalAddress",
-    addressLocality: "Brampton",
-    addressRegion: "ON",
     addressCountry: "CA",
   });
 
   const keys = keysDeep(nodes);
   for (const key of FORBIDDEN_KEYS) expect(keys.has(key), `forbidden key "${key}"`).toBe(false);
+
+  // D196: no Brampton anywhere in the structured data.
+  expect(JSON.stringify(nodes)).not.toMatch(/brampton/i);
 
   // The phone hours appear only as contact hours, on the contact points.
   // D161: one number, no names.

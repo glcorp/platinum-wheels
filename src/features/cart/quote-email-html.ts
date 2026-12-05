@@ -199,7 +199,7 @@ export function ownerAlertEmail(q: QuoteInquiry): BuiltEmail {
   ]);
   const text = [
     "New quote request from the website.",
-    `Received: ${local} (Brampton time)`,
+    `Received: ${local} (Eastern time)`,
     "",
     `Products (${count}):`,
     ...textItems,
@@ -215,7 +215,7 @@ export function ownerAlertEmail(q: QuoteInquiry): BuiltEmail {
     `Marketing consent (CASL). ${CONSENT_KEEP}`,
     `Consented: ${q.consent ? "YES" : "NO"}`,
     `Checkbox wording: "${q.consentWording}"`,
-    `Submitted: ${iso} (${local} Brampton time)`,
+    `Submitted: ${iso} (${local} Eastern time)`,
     `Page URL: ${q.cartUrl}`,
     "",
     REPLY_HINT,
@@ -245,7 +245,7 @@ export function ownerAlertEmail(q: QuoteInquiry): BuiltEmail {
   const consentRows = [
     detail("Consented", `<strong style="color:${C.white};">${q.consent ? "YES" : "NO"}</strong>`),
     detail("Checkbox wording", `&ldquo;${esc(q.consentWording)}&rdquo;`),
-    detail("Submitted", `${esc(iso)} (${esc(local)} Brampton time)`),
+    detail("Submitted", `${esc(iso)} (${esc(local)} Eastern time)`),
     detail("Page URL", urlLink(q.cartUrl)),
   ].join("\n  ");
 
@@ -253,7 +253,7 @@ export function ownerAlertEmail(q: QuoteInquiry): BuiltEmail {
 <tr><td style="padding:26px 30px 4px 30px;">
   ${label("New quote request")}
   <div style="font:700 27px/1.25 ${FONT};letter-spacing:-0.5px;color:${C.white};word-break:break-word;">${esc(q.name)}</div>
-  <div style="font:400 13px/1.6 ${FONT};color:${C.label};padding-top:6px;">${esc(local)} (Brampton time)</div>
+  <div style="font:400 13px/1.6 ${FONT};color:${C.label};padding-top:6px;">${esc(local)} (Eastern time)</div>
 </td></tr>
 <tr><td style="padding:24px 30px 0 30px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -325,7 +325,7 @@ export function sourcingEmail(q: QuoteInquiry): BuiltEmail {
     SOURCING_WARNING,
     "",
     `Where to order the products in ${q.name}'s quote request.`,
-    `Received: ${local} (Brampton time)`,
+    `Received: ${local} (Eastern time)`,
     "",
     `Products (${q.lines.length}):`,
     ...textItems,
@@ -369,7 +369,7 @@ ${hairline()}
 <tr><td style="padding:22px 30px 4px 30px;">
   ${label("Sourcing")}
   <div style="font:700 24px/1.3 ${FONT};letter-spacing:-0.5px;color:${C.white};word-break:break-word;">${esc(q.name)}&rsquo;s quote request</div>
-  <div style="font:400 13px/1.6 ${FONT};color:${C.label};padding-top:6px;">${esc(local)} (Brampton time)</div>
+  <div style="font:400 13px/1.6 ${FONT};color:${C.label};padding-top:6px;">${esc(local)} (Eastern time)</div>
 </td></tr>
 <tr><td style="padding:18px 30px 30px 30px;">
   ${label(`Products (${q.lines.length})`)}
@@ -416,7 +416,7 @@ export function autoReplyEmail(lines: QuoteLine[], shopAddress: string): BuiltEm
     `${SITE.hoursLabel}: ${SITE.hours}`,
     "",
     SITE.legalName,
-    `${SITE.city}, ${SITE.province}`,
+    SITE.location,
     "",
     CASL_WHY,
     CASL_OUT,
@@ -450,7 +450,7 @@ ${hairline()}
   <div style="font:400 13px/1.6 ${FONT};color:${C.muted};padding-top:8px;">${esc(SITE.hoursLabel)}: <span style="color:${C.body};">${esc(SITE.hours)}</span></div>
 </td></tr>
 <tr><td bgcolor="${C.band}" style="background-color:${C.band};padding:16px 30px 22px 30px;">
-  <div style="font:400 12px/1.6 ${FONT};color:${C.label};padding-bottom:10px;">${esc(SITE.legalName)}<br>${esc(`${SITE.city}, ${SITE.province}`)}</div>
+  <div style="font:400 12px/1.6 ${FONT};color:${C.label};padding-bottom:10px;">${esc(SITE.legalName)}<br>${esc(SITE.location)}</div>
   <div style="font:400 12px/1.6 ${FONT};color:${C.label};">${esc(CASL_WHY)}<br>${esc(CASL_OUT)}</div>
 </td></tr>`;
 

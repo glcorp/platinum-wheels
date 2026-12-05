@@ -507,7 +507,7 @@ session 5 and invalidated several readings before it was spotted (§8.17).
 | `design/reports/` | 11 files: `README.md` (protocol), three `<page>.md` parity baselines, `audit.md` + four `*-audit.md`, **`deviations-sweep.md`** (D64) and `llm.md`. |
 | `.claude/rules/ui.md` | Taste dials + JSX non-negotiables. **Auto-loads on every `src/**/*.tsx` edit.** Nothing imports it; it loads by glob, and its length is paid on every UI edit. |
 | Admin URLs | **Prefix-less on `admin.platinumwheels.ca` since D115**; the pages live in `src/app/admin/` and `/admin/...` is a 404 everywhere. Rows below name the admin-host URL. |
-| `/` (admin) | The admin home: rotating Brampton-time greeting, two tiles with live counts (D118). |
+| `/` (admin) | The admin home: rotating Eastern-time greeting, two tiles with live counts (D118). |
 | `/payment-links` | Payment-link builder and recent links: `AdminTopBar` + `PaymentLinkForm` + `PaymentLinkList`. Amount + description + expiry, no computation (D92, D103). Moved from the root by D118. |
 | `/products`, `/products/new`, `/products/<id>` | Product CRUD (D116) and photo upload to R2 (D117, D126b). |
 | `/login` | Flush-left 420px sign-in column, username + password (D91). Redirects home if already signed in. |
@@ -807,7 +807,7 @@ parked row.
   - honeypot and timer in the action, plus one Vercel Firewall rule at launch
   - a fixed auto-reply that never repeats what the visitor typed
   - the owner alert email is the CASL consent record
-  - the footer reads `Brampton, ON` until the street address arrives
+  - the footer read `Brampton, ON` until D196 (2026-12-05); it now reads `Canada` until a street address arrives
 - **No DNS change is needed:** Resend is already verified on the domain.
 - The owner-side prerequisites (API key, DPA, Google Workspace DKIM, grey cloud, firewall rule) are items
   1–7 in `todo.md`.

@@ -375,7 +375,7 @@ export interface SentLine {
 export interface SentRequest {
   /** Unique within this browser, for React keys. */
   id: string;
-  /** ISO time the request was accepted. Shown in Brampton time (D118). */
+  /** ISO time the request was accepted. Shown in Eastern time (D118). */
   sentAt: string;
   lines: SentLine[];
 }

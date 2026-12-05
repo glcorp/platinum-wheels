@@ -1,6 +1,6 @@
 # Platinum Wheels
 
-Quote-first storefront for Platinum Wheels and Tire Solutions, Brampton, Ontario.
+Quote-first storefront for Platinum Wheels and Tire Solutions, online, across Canada.
 Next.js 16.4 canary · React 19.3 · TypeScript strict · Tailwind v4.
 
 **Start here: [`llm.md`](llm.md).** It is the project library — purpose, rules, decisions and

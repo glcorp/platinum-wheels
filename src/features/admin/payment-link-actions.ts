@@ -86,7 +86,7 @@ const ACTOR = "admin";
 
 const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Brampton time, like every date the application shows (`@/lib/time`). */
+/** Eastern time, like every date the application shows (`@/lib/time`). */
 const EXPIRY_FORMAT = SHOP_DATE_TIME;
 
 /** The builder page's own path for `revalidatePath`. Next wants the path a
