@@ -25,7 +25,7 @@ this folder and the header loses its top bar and the home page its winter dialog
   (pure CSS, `globals.css` "Top bar ticker"), one fixed line, 40px below 720 and 36px from it. Pauses on hover
   and focus; reduced motion shows the message once. `mode` forces the desktop or phone size.
 - [`winter.ts`](winter.ts) — the pop-up's rules: season (November 1 to March 31, **Eastern time**),
-  the four pages, 1 s delay (D199, was 3 s), 7 days after a close, the storage key.
+  the four pages, a 0.5 s delay (D200; 3 s at first, 1 s under D199), and `winterOptedOut()`. **No memory of a close** (D200).
 - [`components/winter-popup.tsx`](components/winter-popup.tsx) — leaf island, a native `<dialog>`. Mounted
   once by `src/app/(storefront)/layout.tsx`. Styles and motion are the "Winter pop-up" block in `globals.css`.
 
@@ -39,7 +39,7 @@ this folder and the header loses its top bar and the home page its winter dialog
   row cannot put a `javascript:` URL into an `href`. Paths use `next/link`; `https://` opens in a new tab.
 - **No place names.** The pop-up reads "roads across Canada" and the season runs on Eastern time without
   saying so on screen (owner, 2026-12-05, after D196).
-- **The pop-up renders nothing for an ineligible visitor** (out of season, closed within 7 days): no DOM,
+- **The pop-up renders nothing for an ineligible visitor** (out of season, or opted out): no DOM,
   no image fetch. Eligibility is read at hydration with `useSyncExternalStore`, never by setting state in an effect.
 - **The pop-up has a close cross and no "Not now" button** (owner, 2026-12-05, D199). The cross is a solid winter-blue square with a heavy dark cross. Escape, a click outside and the link also close it.
 - **The 7 °C card is the one place with a shadow and a see-through fill** (owner ruling, DEVIATIONS #151).
@@ -51,6 +51,7 @@ this folder and the header loses its top bar and the home page its winter dialog
 | ID | Date | Decision | Why | Authority |
 |---|---|---|---|---|
 | D198 | 2026-12-05 | This folder: top bar + winter pop-up, one `top_bar` row (migration `0011`), admin page `/top-bar`, the header's over-hero variant becomes `sticky` | See root `llm.md` §5b | Owner, 2026-12-05 |
+| D200 | 2026-12-05 | The pop-up comes back on every page load (no 7-day memory) and opens after 0.5 s | See root `llm.md` §5b | Owner, 2026-12-05 |
 | D199 | 2026-12-05 | The top bar is a ticker; the pop-up loses Not now, gets a solid blue cross and opens after 1 s; the home hero gains 24px under the header | See root `llm.md` §5b | Owner, 2026-12-05 |
 
 ## Connects to
@@ -72,5 +73,4 @@ this folder and the header loses its top bar and the home page its winter dialog
 ## Open
 - Nothing built here was run on Vercel or Neon. The migration (`0011_top_bar.sql`) runs on the next Vercel
   build (D101); until a row is saved the storefront shows no bar. Owner.
-- The pop-up's final release into the 7-day memory uses `localStorage`; a visitor in a private window sees it
-  on every page load that reaches the delay. Accepted.
+- **The pop-up comes back on every full page load, and closing it lasts only for that load** (owner, 2026-12-05, D200). The one thing that keeps it away is `localStorage["pw-winter-popup"] = "off"`, which the site never sets: it is for staff and for the tests. A visitor who reloads many times will see it many times; that is the owner's choice.

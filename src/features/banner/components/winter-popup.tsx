@@ -11,8 +11,7 @@ import {
   WINTER_OPEN_DELAY_MS,
   WINTER_POPUP_PATHS,
   isWinterSeason,
-  rememberWinterDismissed,
-  winterDismissedRecently,
+  winterOptedOut,
 } from "../winter";
 
 /* ---------------------------------------------------------------------------
@@ -26,16 +25,16 @@ import {
    about it is editable in the admin (owner's ruling).
 
    When it shows: November 1 to March 31 (Eastern time), on `/`, `/tires`,
-   `/wheels` and `/accessories` only, once, 3 seconds after the page loads,
-   never over another open dialog, and not again for 7 days after a visitor
-   closes it. It closes with the cross, Escape, a click outside, the link, or by
+   `/wheels` and `/accessories` only, half a second after every full page load,
+   never over another open dialog. Closing it only closes it for that page
+   load: there is no memory (owner, 2026-12-05, D200). It closes with the cross, Escape, a click outside, the link, or by
    leaving those pages (owner, 2026-12-05: no Not now button). All of it is client-side, so the pages that
    carry it stay static and the season turns over without a deploy.
 
    A native `<dialog>` opened with `showModal()`: the browser gives the focus
    trap, Escape and the inert page behind it. The photo and the tire thumbnail
    are rendered (eager, into the closed dialog) as soon as the visitor is
-   eligible, so they are already loaded when it opens 3 seconds later. A visitor
+   eligible, so they are usually loaded when it opens half a second later. A visitor
    who is not eligible renders nothing at all.
 
    Motion is all CSS on `dialog[open]` (globals.css, "winter pop-up"), except
@@ -57,7 +56,7 @@ const noopSubscribe = () => () => {};
 function useEligible(): boolean {
   return useSyncExternalStore(
     noopSubscribe,
-    () => isWinterSeason(new Date()) && !winterDismissedRecently(Date.now()),
+    () => isWinterSeason(new Date()) && !winterOptedOut(),
     () => false,
   );
 }
@@ -69,7 +68,7 @@ export function WinterPopup() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [degrees, setDegrees] = useState(COUNT_TO);
 
-  // Open once, a few seconds after the page loads. Leaving the allowed pages
+  // Open once per page load, half a second in. Leaving the allowed pages
   // before then cancels it.
   useEffect(() => {
     if (!eligible || !allowed) return;
@@ -111,7 +110,6 @@ export function WinterPopup() {
       ref={dialogRef}
       className="wpop"
       aria-labelledby="wpop-title"
-      onClose={() => rememberWinterDismissed(Date.now())}
       // A click on the backdrop lands on the dialog itself: the two columns fill
       // the panel, so nothing inside it ever has the dialog as its target.
       onClick={(event) => {

@@ -14,15 +14,18 @@ export const WINTER_LAST_MONTH = 3;
  *  admin or a product page. A path with a trailing slash is not one of these. */
 export const WINTER_POPUP_PATHS: readonly string[] = ["/", "/tires", "/wheels", "/accessories"];
 
-/** Opens this long after the page loads: soon enough to feel immediate (owner,
- *  2026-12-05: "it should come as soon as I enter the website"), late enough
- *  that the photo, fetched from hydration, is usually in place. */
-export const WINTER_OPEN_DELAY_MS = 1000;
+/** Opens this long after the page loads (owner, 2026-12-05: "make it 0.5
+ *  seconds"). Short enough to feel immediate; the photo is fetched from
+ *  hydration and fades in when it arrives. */
+export const WINTER_OPEN_DELAY_MS = 500;
 
-/** After a visitor closes it, it stays away this long. */
-export const WINTER_DISMISS_DAYS = 7;
-
-export const WINTER_STORAGE_KEY = "pw-winter-popup";
+/** The one switch that keeps it away: a `localStorage` value of `off` under this
+ *  key. The site never sets it. It exists for staff and for the automated
+ *  tests, which must not have a modal open over every page they drive. There is
+ *  no memory of a close: the pop-up comes back on every full page load (owner,
+ *  2026-12-05: "every time I reload the main page, it should display the
+ *  pop-up. Once it is crossed, I am not able to see it again"). */
+export const WINTER_OPT_OUT_KEY = "pw-winter-popup";
 
 /** The month number (1 to 12) in the shop's time zone. Eastern time decides the
  *  season, not the visitor's clock, so the pop-up turns on and off on one
@@ -37,26 +40,12 @@ export function isWinterSeason(date: Date): boolean {
   return month >= WINTER_FIRST_MONTH || month <= WINTER_LAST_MONTH;
 }
 
-/** True when the visitor closed the pop-up within the last `WINTER_DISMISS_DAYS`.
- *  Storage can be missing or blocked (a private window); that reads as never
- *  closed, so the pop-up still shows, once per page load. */
-export function winterDismissedRecently(now: number): boolean {
+/** True when this browser has opted out (`WINTER_OPT_OUT_KEY` is `off`). Storage
+ *  can be missing or blocked (a private window); that reads as not opted out. */
+export function winterOptedOut(): boolean {
   try {
-    const raw = window.localStorage.getItem(WINTER_STORAGE_KEY);
-    if (!raw) return false;
-    const at = Number(raw);
-    if (!Number.isFinite(at)) return false;
-    // A time in the future (a clock that was wrong) must not silence it forever.
-    return at <= now + 86_400_000 && now - at < WINTER_DISMISS_DAYS * 86_400_000;
+    return window.localStorage.getItem(WINTER_OPT_OUT_KEY) === "off";
   } catch {
     return false;
-  }
-}
-
-export function rememberWinterDismissed(now: number): void {
-  try {
-    window.localStorage.setItem(WINTER_STORAGE_KEY, String(now));
-  } catch {
-    // Nothing to do: it will show again next visit, which is the safe failure.
   }
 }

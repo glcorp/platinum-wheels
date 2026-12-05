@@ -120,7 +120,7 @@ test("the form refuses a link that is not a path or an https address, and a show
 });
 
 test.describe("winter pop-up", () => {
-  // The config starts every browser as a visitor who just closed the pop-up.
+  // The config starts every browser opted out of the pop-up.
   test.use({ storageState: { cookies: [], origins: [] } });
 
   const WINTER = new Date("2026-12-10T15:00:00Z");
@@ -137,10 +137,10 @@ test.describe("winter pop-up", () => {
     await page.goto(`${SITE}${path}`);
     await settle(page);
     await hydrated(page);
-    await page.clock.runFor(1500);
+    await page.clock.runFor(1000);
   }
 
-  test("opens once, a second in, with one link to winter tires, and stays closed for a week", async ({ page }) => {
+  test("opens half a second in with one link to winter tires, and comes back on every reload", async ({ page }) => {
     await openAt(page, "/", WINTER);
     const dialog = page.locator("dialog.wpop");
     await expect(dialog).toBeVisible();
@@ -155,13 +155,26 @@ test.describe("winter pop-up", () => {
 
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
-    expect(await page.evaluate(() => window.localStorage.getItem("pw-winter-popup"))).not.toBeNull();
+    // Nothing is remembered: closing it closes it for this page load only.
+    expect(await page.evaluate(() => window.localStorage.getItem("pw-winter-popup"))).toBeNull();
 
-    // A reload inside the week: it does not come back.
+    // Every reload brings it back (owner, 2026-12-05).
+    for (let i = 0; i < 2; i++) {
+      await page.reload();
+      await settle(page);
+      await hydrated(page);
+      await page.clock.runFor(1000);
+      await expect(page.locator("dialog.wpop")).toBeVisible();
+      await page.getByRole("button", { name: "Close" }).click();
+      await expect(page.locator("dialog.wpop")).toBeHidden();
+    }
+
+    // An opted-out browser (staff, and every other spec) never sees it.
+    await page.evaluate(() => window.localStorage.setItem("pw-winter-popup", "off"));
     await page.reload();
     await settle(page);
     await hydrated(page);
-    await page.clock.runFor(1500);
+    await page.clock.runFor(1000);
     await expect(page.locator("dialog.wpop")).toHaveCount(0);
   });
 
@@ -172,11 +185,10 @@ test.describe("winter pop-up", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
-    await page.evaluate(() => window.localStorage.clear());
     await page.reload();
     await settle(page);
     await hydrated(page);
-    await page.clock.runFor(1500);
+    await page.clock.runFor(1000);
     await expect(dialog).toBeVisible();
     await page.mouse.click(5, 5);
     await expect(dialog).toBeHidden();
@@ -191,7 +203,7 @@ test.describe("winter pop-up", () => {
       await page.goto(`${SITE}${path}`);
       await settle(page);
       await hydrated(page);
-      await page.clock.runFor(1500);
+      await page.clock.runFor(1000);
       await expect(page.locator("dialog.wpop[open]"), path).toHaveCount(0);
     }
   });
