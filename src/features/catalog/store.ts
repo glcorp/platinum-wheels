@@ -25,6 +25,7 @@ import {
   ilike,
   inArray,
   isNotNull,
+  isNull,
   like,
   ne,
   notExists,
@@ -163,6 +164,8 @@ function filterConditions(filter: AdminProductFilter): SQL[] {
       ),
     );
   }
+
+  if (filter.noPrice) where.push(isNull(products.price));
 
   const search = filter.search?.trim();
   if (search) {
@@ -448,7 +451,7 @@ export async function createProduct(
             model: input.model,
             name: input.name,
             description: input.description,
-            price: input.price,
+            priceOverride: input.price,
             status: input.status ?? "hidden",
             gtin: input.gtin,
             partNumber: input.partNumber,
@@ -509,7 +512,7 @@ export async function createProductsBatch(
       model: input.model,
       name: input.name,
       description: input.description,
-      price: input.price,
+      priceOverride: input.price,
       status: input.status ?? "hidden",
       gtin: input.gtin,
       partNumber: input.partNumber,
@@ -578,7 +581,7 @@ export async function updateProduct(
           model: input.model,
           name: input.name,
           description: input.description,
-          price: input.price,
+          priceOverride: input.price,
           gtin: input.gtin,
           partNumber: input.partNumber,
           extraSpecs: [...input.extraSpecs],

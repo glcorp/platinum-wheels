@@ -95,6 +95,7 @@ export function toCatalogProduct(
     name: product.name,
     description: product.description,
     price: product.price,
+    priceOverride: product.priceOverride,
     status: product.status,
     gtin: product.gtin,
     partNumber: product.partNumber,

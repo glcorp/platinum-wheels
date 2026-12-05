@@ -97,8 +97,12 @@ export type CatalogProduct = {
   model: string | null;
   name: string;
   description: string | null;
-  /** Just a number, or `null` when there is none to show. */
+  /** The price customers see (D197): derived by the database, or `null` for
+   *  `Price on request`. */
   price: number | null;
+  /** Staff's own price, which wins over the derived one (D197). Read by the
+   *  admin form only; the storefront adapter never forwards it. */
+  priceOverride: number | null;
   status: ProductStatus;
   gtin: string | null;
   /** A wheel's or accessory's vendor part number (D142). Always `null` on a
@@ -386,6 +390,9 @@ export interface AdminProductFilter {
   /** `true` = only products with no photo (D127b). Never `false`: an unset
    *  filter is absent, so "any filter set?" stays a plain check. */
   noPhoto?: true;
+  /** `true` = only products the storefront prices `Price on request`: no
+   *  staff price and no vendor cost (D197). Never `false`, like `noPhoto`. */
+  noPrice?: true;
 }
 
 export interface AdminListInput extends AdminProductFilter {
@@ -406,6 +413,7 @@ export type ProductInput = {
   model: string | null;
   name: string;
   description: string | null;
+  /** The staff price, stored as `price_override` (D197); `null` = derive it. */
   price: number | null;
   /**
    * `null` = not stated. A create then starts the product `hidden`; an update
