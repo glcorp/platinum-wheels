@@ -55,6 +55,11 @@ rules in this file apply to all of them.
   `<main>`, one robots meta). Parked specs that assume 1,058 Model options at load (`finder`, `nojs`,
   `results`, `crawl`, `environment`, `product`) must focus a finder select first, or read
   `#finder-model-all` with JS off, when they return.
+- `e2e/accessory-types.spec.ts` (D195) — in the fixture gate, `chromium-1440`, sets its own 390 and 1280
+  viewports. The accessory type row: above the heading, 44px links, scrolls inside its box, a tap sets and
+  clears `type` and the panel's checkbox agrees, the active chip is in view on load, vehicle params survive,
+  no row on `/tires`, hidden at 1280. `unit/accessory-type.test.ts` (`npm run test:unit`, `tsx --test`) is
+  the first unit test in the repo: the pure href builder `withAccessoryType`, no browser, no database.
 - `e2e/vendor-codes.spec.ts` (D193) — in the fixture gate. The fixture accessory's page has no `Part
   number` row and its HTML holds neither its code `GT14156LB` (its vendor SKU) nor any vendor's name; the
   accessories page prints no part number.
@@ -88,7 +93,7 @@ rules in this file apply to all of them.
   :3100 — **so after any `src/` change, stop that server first** or the suite tests the old build.
 - **`npm run test:e2e:fixture`** is the one command: Postgres (`:55600`), the fixture loaded, photos
   (`:3590`), `next build` and `next start` (`:3500`), Playwright on `chromium-1440` over `seo routes smoke
-  error-boundary cart-send pay-states pay-stripe search admin-save listings finder-fit e2e/sku vendor-codes`
+  error-boundary cart-send pay-states pay-stripe search admin-save listings finder-fit e2e/sku vendor-codes accessory-types`
   (**each name is a pattern on the whole file path**: a bare `sku` matched every spec in a checkout folder named
   `…-sku`, so a narrower pattern is safer, D193), then a **second build with `SEARCH_INDEXING_ENABLED=true`
   and `seo` again** (the flag is fixed at build time, D112), then everything stopped. Pass Playwright arguments

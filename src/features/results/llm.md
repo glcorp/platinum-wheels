@@ -170,6 +170,12 @@ Built at `page results`, 2026-09-21. Measured sources: `design/inventory/results
 - [`components/diameter-strip.tsx`](components/diameter-strip.tsx) — `DiameterStrip({ view })`, Server: on
   `/wheels` with a vehicle, a `Wheel diameter` row of chip links under the count (D186, `DEVIATIONS.md`
   #145). Options are the size facet's diameter field; each link sets or clears `diameter` and keeps the car.
+- [`components/accessory-type-row.tsx`](components/accessory-type-row.tsx) +
+  [`components/accessory-type-scroller.tsx`](components/accessory-type-scroller.tsx) — `AccessoryTypeRow`
+  (Server) and its scroll box (the one small client island): on `/accessories` below `md:` 1100, `All` plus
+  one chip link per type with a product, above `Best matches` (D195, `DEVIATIONS.md` #148). Reads and writes
+  the same `type` param as the panel through `query.ts` `withAccessoryType`; hidden from 1100, where the rail
+  shows the types. Counts are the chip facet's.
 - [`components/results-grid.tsx`](components/results-grid.tsx) — two cards a row below 720 since D186
   (`compactMobile` cards, #144). `ResultsGrid({ view })` and
   `ResultsEmpty({ clearHref, as?, body? })`, Server. `body` defaults to the category copy so the
@@ -261,6 +267,7 @@ Built at `page results`, 2026-09-21. Measured sources: `design/inventory/results
 | D151 | 2026-10-04 | Range thumbs (price, wheel offset) are 24×24 hit boxes whose drawn 16×16 handle is the content box (`background-clip: content-box`, 4px transparent padding, `range-input` in globals.css); the travel box in `RangeGroup` hangs 12px past each track edge and is 24px tall (`-inset-x-3 -top-0.5 h-6`) so D69's alignment holds for a 24px border-box. The box and the utility change together or the handles drift 4px. Not a transparent border: the arithmetic is redone, not dodged. | WCAG 2.5.8: the inputs measured 20px tall and the real target, the thumb, 16px (launch audit, D145, A11Y-AUTO). | Owner, 2026-10-04: "Apply all code items" |
 | D155 | 2026-10-06 | The vehicle narrows tires, wheels and accessories through `tire-fit.ts` (see `search.ts` above); `ResultsView.boltChoice` and `BoltChoiceNote` say to check the trim when a model year came with two bolt patterns. | The finder's fit data grew from one bolt pattern and one rim to factory sizes, stock envelopes, two patterns, thread and fastener. | Owner, 2026-10-06 (quoted under `search.ts`) |
 | D184, D185 | 2026-10-13 | QA fixes: the no-JS vehicle sheet shows its panel; the vehicle button label wraps to two lines; `ResultsView.vehicleNarrows` and the no-data wording; the sticky bar is `static` under 500px tall. | QA streams report (MODEL-1, LAYOUT-2, LAYOUT-3, FIT-3). | Owner, 2026-10-13: fix every P2 and P3; *"No-data car wording"*, *"Unpin bars on sideways phones"*; D184, D185 |
+| D195 | 2026-12-05 | The accessory type row (above) is a single-pick shortcut over the multi-select `type` param; hidden from `md:`. | The `type` filter already existed in panel and URL; the row only had to put it where a phone sees it. | Client request, root `llm.md` D195 |
 | — | — | None folder-scoped. | Governing rows: **D42–D49**, **D58**, **D59** (root `llm.md` §5b), D37, D39, D41. | — |
 
 ## Connects to

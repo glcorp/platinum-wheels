@@ -424,6 +424,33 @@ export function clearFilters(query: ResultsQuery): ResultsQuery {
   };
 }
 
+/** Same query with the accessory type row's pick applied (D195). A single-pick
+ *  shortcut over the multi-select `type` param: `null` (`All`) clears every
+ *  type; an unselected type becomes the only type; a selected type is taken
+ *  out of the set (so tapping the lone active chip clears it, and with two
+ *  types in the URL it leaves the other). Every other param stays; the load
+ *  windows reset; thread sizes are dropped once no threaded type remains,
+ *  which is what `parseResultsQuery` would do to them anyway. */
+export function withAccessoryType(
+  query: ResultsQuery,
+  type: string | null,
+): ResultsQuery {
+  const chips =
+    type === null
+      ? []
+      : query.chips.includes(type)
+        ? query.chips.filter((chip) => chip !== type)
+        : [type];
+  const threaded = chips.some((chip) => THREADED_ACCESSORY_TYPES.includes(chip));
+  return {
+    ...query,
+    chips,
+    threads: threaded ? query.threads : [],
+    show: RESULTS_WINDOW.best,
+    similarShow: RESULTS_WINDOW.similar,
+  };
+}
+
 /** Same query with a different sort; closes the window back to its default. */
 export function withSort(query: ResultsQuery, sort: SortKey): ResultsQuery {
   return {
