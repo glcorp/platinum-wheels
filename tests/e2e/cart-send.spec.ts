@@ -116,7 +116,7 @@ test("add a tire, request one quote, see the success panel, and the cart empties
   await settle(page);
   const kept = page.getByRole("status").filter({ hasText: "Quote request sent." });
   await expect(kept).toBeVisible();
-  // D185: the time names its zone (Brampton time), so a visitor elsewhere
+  // D185: the time names its zone (Eastern time), so a visitor elsewhere
   // does not read it as their own clock.
   await expect(kept).toContainText(/^Sent .+ ET/i);
   await expect(kept.getByRole("link", { name: /Antarctica Sport/ })).toHaveAttribute(

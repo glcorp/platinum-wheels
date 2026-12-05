@@ -34,7 +34,7 @@ the next session guesses which of the two phone numbers is real.
   - `CONTACT_HOURS` — `SITE.hours` as data (days, `09:00`, `20:00`) for structured data only. **Phone
     hours, not opening hours**: there is no shop (owner, 2026-09-30).
   - `SITE` — `name`, `legalName`, `serviceArea` (`customers across Canada`, D190, which replaced D163's GTA phrase; read after
-    "serving"; the address stays the city) (`Platinum Wheels and Tire Solutions Inc.`, with the `Inc.`; owner, 2026-10-05; print it as is and append nothing), `tagline`, `city`, `province`, `email`, `hours`, `hoursLabel`, and
+    "serving") (`Platinum Wheels and Tire Solutions Inc.`, with the `Inc.`; owner, 2026-10-05; print it as is and append nothing), `tagline`, `location` (`Canada`, D196: the one visible place, replacing `city` and `province`), `email`, `hours`, `hoursLabel`, and
     `priceNote` (`Across Canada · Prices in CAD, before tax`, the footer line required by
     `docs/decisions.md` §7). **Load-bearing (D77):** prices render a bare `$` with no currency code,
     so this string is the only place the site states its currency — it may not be removed, shortened
@@ -51,7 +51,7 @@ the next session guesses which of the two phone numbers is real.
     reads its own list (D129) and not this one.
 
 - [`time.ts`](time.ts) — `SHOP_TIME_ZONE` (`America/Toronto`), `SHOP_DATE_TIME`, `SHOP_WEEKDAY_DATE` and
-  `shopHour()`. Every date and time the application shows or reasons about is Brampton time (D118); format
+  `shopHour()`. Every date and time the application shows or reasons about is Eastern time (D118; labelled "Eastern time" since D196); format
   through these, never with a zone typed at the call site. Zero imports. `SHOP_DATE_TIME` carries no zone
   name; the one place that shows it, the cart's `Sent <time> ET` label, appends it itself (D185).
 - [`cart.ts`](cart.ts) — the browser cart (**D122**): one `localStorage` entry (`pw-cart`, versioned,
@@ -156,7 +156,7 @@ constants).
    authorisation needs confirming per brand" (`design/inventory/home.md:728`, §5.4 "Sample / placeholder
    data"), and `HANDOFF.md` §7 lists it as an open client blocker. **The client must confirm which
    brands the shop actually stocks** before the brand strip ships. Owner to obtain.
-2. **Address and map.** `SITE` carries `city` and `province` but no street address, while
+2. **Address and map.** `SITE` carries `location` (`Canada`) but no street address, while
    `docs/decisions.md:101` specifies a static map image plus a "Get directions" link. The address is not
    in the canonical contact block. Owner or client.
 3. **Closed 2026-10-11 by D161.** The shop has one phone number and no personal names anywhere a visitor reads,

@@ -328,11 +328,11 @@ S3b. **Check that nothing blocks AI search crawlers**, unless the owner wants th
 ## Client, via the owner — search (D112)
 
 S4. **Decide how customers receive their goods.**
-   - **Why:** the site describes an online store based in Brampton because this is undecided. A
+   - **Why:** the site describes an online store based in Canada because this is undecided. A
      **Google Business Profile is only allowed if the owners meet customers in person** (delivery or
      installation); an online-only business is not eligible.
    - **Then:** if they do, create the profile as a service-area business with the **address hidden** and
-     Brampton as the area, and the site links to it. If they do not, create none.
+     Canada as the area, and the site links to it. If they do not, create none.
 
 ## Later — search (D112)
 
@@ -365,7 +365,7 @@ V3. **The brand `DAI Wheels` names Direct Auto Import**, so its cards hint at th
 
 ## Client, via the owner
 
-8. **Street address.** The email footer ships with `Brampton, ON` for now (owner ruling 2026-09-23).
+8. **Street address.** The email footer reads `Canada` (D196, client 2026-12-05; it was `Brampton, ON`, owner ruling 2026-09-23).
    A full mailing address becomes **mandatory before any marketing email** (CASL, SOR/2012-36). Same
    ask as root `llm.md` §7.11.
 

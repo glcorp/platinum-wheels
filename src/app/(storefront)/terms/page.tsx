@@ -122,7 +122,7 @@ const SECTIONS: ReadonlyArray<{
     title: "Contact",
     body: (
       <p>
-        {SITE.legalName}, {SITE.city}, {SITE.province}.{" "}
+        {SITE.legalName}, {SITE.location}.{" "}
         <a href={`mailto:${SITE.email}`} className={PROSE_LINK}>
           {SITE.email}
         </a>

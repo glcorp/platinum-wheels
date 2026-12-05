@@ -1,10 +1,10 @@
 /* ---------------------------------------------------------------------------
    Shop time — every date and time the application shows or reasons about is
-   Brampton time (owner, 2026-10-01: "all times used in application need to be
-   brampton time zone").
+   Eastern time (owner, 2026-10-01: "all times used in application need to be
+   brampton time zone"; the label became "Eastern time" in D196).
 
-   Brampton is in Ontario, on Eastern time; IANA has no Brampton entry, and
-   `America/Toronto` is the zone that covers it, daylight saving included.
+   `America/Toronto` is the IANA zone for Eastern time in Canada, daylight
+   saving included.
    Formatting a `Date` through these helpers never depends on the server's own
    zone, which on Vercel is UTC.
    --------------------------------------------------------------------------- */
@@ -26,7 +26,7 @@ export const SHOP_WEEKDAY_DATE = new Intl.DateTimeFormat("en-CA", {
   timeZone: SHOP_TIME_ZONE,
 });
 
-/** The calendar year in Brampton. `new Date().getFullYear()` reads the
+/** The calendar year in Eastern time. `new Date().getFullYear()` reads the
  *  server's zone (UTC on Vercel), which turns the year five hours early on
  *  New Year's Eve. */
 export function shopYear(now: Date = new Date()): number {
@@ -36,7 +36,7 @@ export function shopYear(now: Date = new Date()): number {
   return Number(year ?? now.getUTCFullYear());
 }
 
-/** The hour of day in Brampton, 0–23. */
+/** The hour of day in Eastern time, 0–23. */
 export function shopHour(now: Date = new Date()): number {
   const hour = new Intl.DateTimeFormat("en-CA", {
     hour: "numeric",

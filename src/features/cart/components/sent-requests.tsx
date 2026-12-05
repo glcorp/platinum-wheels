@@ -30,7 +30,7 @@ function amount(line: SentLine): string {
 /** New copy: the one control that empties the record. */
 export const CLEAR_LABEL = "Clear sent requests";
 
-/** `Sent Oct 11, 2026, 3:42 p.m. ET`, Brampton time (D118). The zone is named
+/** `Sent Oct 11, 2026, 3:42 p.m. ET`, Eastern time (D118). The zone is named
  *  because a visitor in Vancouver would otherwise read it as their own clock
  *  (QA CART-4; owner, 2026-10-13: "Show ET on sent times", D185). `ET` and not
  *  `EDT`/`EST`: it is right in both halves of the year. Only this label wants

@@ -47,7 +47,7 @@ import { BRANDS, PRIMARY_CONTACT, SITE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: `${SITE.legalName} is an online store based in ${SITE.city}, ${SITE.province}, serving ${SITE.serviceArea}. We sell tires, wheels and accessories, and check the fitment before we quote.`,
+  description: `${SITE.legalName} is an online store based in ${SITE.location}, serving ${SITE.serviceArea}. We sell tires, wheels and accessories, and check the fitment before we quote.`,
   path: ROUTES.about,
 });
 
@@ -56,7 +56,7 @@ export default function AboutPage() {
     <ProsePage
       eyebrow={SITE.legalName}
       title="About"
-      lede={`Tires, wheels and accessories in ${SITE.city}, ${SITE.province}. You ask for a price, one of us checks it fits your vehicle, and we get back to you with a firm number.`}
+      lede={`Tires, wheels and accessories across ${SITE.location}. You ask for a price, one of us checks it fits your vehicle, and we get back to you with a firm number.`}
       meta={
         /* Three facts, each read straight out of `SITE`. A `<dl>` because they
            are term/value pairs; the wrapping `<div>`s are what the spec allows
@@ -65,7 +65,7 @@ export default function AboutPage() {
           <div className="flex flex-col gap-1.5">
             <dt className={CAPTION}>Location</dt>
             <dd className="text-ink leading-relaxed text-15 sm:text-16">
-              {SITE.city}, {SITE.province}
+              {SITE.location}
             </dd>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -94,7 +94,7 @@ export default function AboutPage() {
               serving the GTA and surrounding areas"; "across Canada" on
               2026-10-21 (D190). */}
           {SITE.legalName} deals in tires, wheels and accessories, serving{" "}
-          {SITE.serviceArea}. We&apos;re based in {SITE.city}, {SITE.province}.
+          {SITE.serviceArea}. We&apos;re based in {SITE.location}.
           When you call or email, you talk to one of us.
         </p>
       </ProseSection>

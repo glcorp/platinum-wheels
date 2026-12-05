@@ -18,7 +18,7 @@ import { SHOP_WEEKDAY_DATE } from "@/lib/time";
    dynamic how its there in claude code where its always some personalised
    message according to time", plus two tiles, one per section, each with
    one live number. The greeting's lines live in `greeting.ts`; the time of
-   day is Brampton's.
+   day is Eastern time.
 
    Served at `admin.platinumwheels.ca/` from this folder by `src/proxy.ts`
    (D115). The gate's landing page: sign-in and a CSRF mismatch both come

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 };
 
-/** Brampton time, like every date the application shows (`@/lib/time`). */
+/** Eastern time, like every date the application shows (`@/lib/time`). */
 const DATE = SHOP_DATE_TIME;
 
 function attemptNotice(attempt: PaymentAttempt | null): string | null {

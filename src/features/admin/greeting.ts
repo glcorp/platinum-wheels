@@ -8,7 +8,7 @@
    picker still takes a list, so a band can hold more than one again. No
    name, because the sign-in is one shared account (D95).
 
-   The band is read in Brampton time (`@/lib/time`), never the server's UTC.
+   The band is read in Eastern time (`@/lib/time`), never the server's UTC.
    New copy under `.claude/rules/ui.md` "Copy": short, declarative, no
    exclamation marks, no emoji. The owner may rewrite any line; the bands are
    the structure, the lines are copy.
@@ -32,7 +32,7 @@ function bandFor(hour: number): Band {
   return "night";
 }
 
-/** One line for the current Brampton hour. `pick` is a number in [0, 1):
+/** One line for the current Eastern-time hour. `pick` is a number in [0, 1):
  *  random by default, fixed where a stable line is wanted. */
 export function greetingFor(now: Date, pick: number = Math.random()): string {
   const lines = LINES[bandFor(shopHour(now))];
