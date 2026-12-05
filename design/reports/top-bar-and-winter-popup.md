@@ -23,7 +23,7 @@ survives it. Built the same day: `src/features/banner/`, root `llm.md` D198, `de
 ## Top bar
 
 - One line above the header, in normal flow, so it scrolls away and the header below stays pinned.
-- 36px tall from 720px, 40px (up to two lines) below. Barlow Condensed 600 in capitals, flush-left on the page frame.
+- 36px tall from 720px, 40px below, always one line. **A ticker since D199** (owner, pointing at feelsync.in): the message repeats with a small round dot between copies and slides left; it pauses on hover. Barlow Condensed 600 in capitals.
 - Four settings: **Show on site** (Yes or No), **Text** (90 characters), **Link** (optional, three one-tap quick
   links: winter tires, wheels, accessories), **Colour** (Winter, Lime, White, Dark).
 - With a link the whole bar is the link and ends in an arrow; hover underlines the text. Without one it is plain text.
@@ -37,8 +37,8 @@ survives it. Built the same day: `src/features/banner/`, root `llm.md` D198, `de
   counts down from 20 to 7 with "°C" and "All-season tires harden below this."
 - Right: "Winter season" label, the heading "Winter tires", "From November to March, roads across Canada stay
   cold. Get set up before the first snow.", and one row (a winter tire thumbnail, "Shop now", "Search by vehicle
-  or size", an arrow) that links to `/tires?season=winter`. A quiet "Not now" link and a close cross.
-- Opens once, 3 seconds after load; closes with the cross, Escape, Not now, a click outside or the link; not
+  or size", an arrow) that links to `/tires?season=winter`. A close cross (a solid winter-blue square, D199; there is no "Not now" button).
+- Opens once, 1 second after load (D199, was 3); closes with the cross, Escape, a click outside or the link; not
   shown again for 7 days. Runs November 1 to March 31 (Eastern time). Shows on `/`, `/tires`, `/wheels` and
   `/accessories` only.
 - Entrance (about 1.2 seconds): dialog 300ms, photo settles from a slight zoom, the card rises, an aqua line draws

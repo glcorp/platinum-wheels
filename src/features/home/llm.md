@@ -7,7 +7,7 @@ The finder is **not** here — it is its own feature, `src/features/finder/` (`d
 Delete this folder and `/` renders header and footer around nothing.
 
 ## Owns
-- **Top bar and the hero's first-screen rule (D198).** With the top bar on, `hero-fit-finder` subtracts `--topbar-h` (the bar's measured height, `top-bar-sizer.tsx`; an estimate in `TopBar`'s `<style>` for first paint), so the finder's CTA keeps its place on the first screen. With no bar the variable is unset and every value is as measured. Checked at 800x600 and 375x812.
+- **Top bar and the hero's first-screen rule (D198).** With the top bar on, `hero-fit-finder` subtracts `--topbar-h` (the ticker's fixed height, 40px below 720 and 36px from it, written by `TopBar`'s `<style>`), so the finder's CTA keeps its place on the first screen. With no bar the variable is unset and every value is as measured. Checked at 800x600 and 375x812. The hero's top padding is the header's height plus 24px (`pt-23 sm:pt-28`, D199): with the bar on, the copy grows the hero more often and sat flush under the header.
 One file per manifest section (`design/manifest.md` §1); each header comment carries its measured
 sources (`design/inventory/home.md` §2.x). All Server Components except the carousel island.
 - [`components/hero.tsx`](components/hero.tsx) — `Hero`, no props. Its minimum height is
