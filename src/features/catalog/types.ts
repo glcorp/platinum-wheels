@@ -169,9 +169,9 @@ export interface Product {
   size: string;
   /**
    * The number to show, or `null` when the catalogue has none, in which case
-   * `Price` reads `Price on request`. `Price` rounds to whole units, so a
-   * caller can never reintroduce cents, a shrunken `$` or superscript
-   * (`src/components/ui/price.tsx`, `docs/decisions.md` §7).
+   * `Price` reads `Price on request`. `Price` formats it itself (dollars and
+   * cents since D197), so a caller can never introduce a shrunken `$` or
+   * superscript cents (`src/components/ui/price.tsx`, `docs/decisions.md` §7).
    */
   price: number | null;
   /**

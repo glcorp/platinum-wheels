@@ -60,7 +60,7 @@ export interface PriceProps {
    superscript, so DESIGN.md §7 "Don't … superscript cents" still holds.
    en-CA grouping: the amounts are Canadian dollars even though the code is no
    longer rendered beside them (D77). */
-const WHOLE_UNITS = new Intl.NumberFormat("en-CA", {
+const AMOUNT_FORMAT = new Intl.NumberFormat("en-CA", {
   useGrouping: true,
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -72,7 +72,7 @@ const WHOLE_UNITS = new Intl.NumberFormat("en-CA", {
  * One text node: the `$` and the digits share one span and one size.
  */
 export function formatPrice(amount: number): string {
-  return `$${WHOLE_UNITS.format(amount)}`;
+  return `$${AMOUNT_FORMAT.format(amount)}`;
 }
 
 const PRESENTATION = {
