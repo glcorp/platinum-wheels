@@ -125,8 +125,12 @@ Alias `@/*` → `./src/*`. Named exports only; no barrel `index.ts`.
 - **Prices can be switched off** (D122): `NEXT_PUBLIC_STOREFRONT_PRICES_ENABLED`, on only at exactly
   `true`. Off, no price renders anywhere and nothing filters or sorts by one. The rules below apply
   whenever prices show.
+- **Where a price comes from** (D197): the product's staff price (`price_override`) if set, else its cheapest
+  vendor B2B cost times the category margin (tires +40%, wheels +80%, accessories +50%, written once in the
+  database function `pw_selling_price`, migration `0010`), stored in `products.price`, else the words **`Price on request`**. The figure is kept to the cent and
+  shown with its cents (`$282.13`, `$0.41`); a pack's price reads `/ set`.
 - Price format: every price is prefixed `from`, the amount is Barlow 700 tabular in `--text`, never
-  accent-coloured, with a full-size `$` and no cents, and **no currency code**. The **suffix is per
+  accent-coloured, with a full-size `$` and cents in the same size (D197 amends D109(4); it was no cents), and **no currency code**. The **suffix is per
   context**, verbatim from the artboards: cards read `from $129 / tire`, the PDP buy panel reads
   `from $129` above `per tire · before tax` (U+00B7, spaced). Both carry the same meaning; the PDP adds
   the tax qualifier the footer repeats. `Price` takes a number and formats it itself, so a

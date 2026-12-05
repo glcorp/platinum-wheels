@@ -153,7 +153,7 @@ export function productFormValues(product: AdminProduct): Values {
   put(values, f.model, product.model);
   put(values, f.name, product.name);
   put(values, f.description, product.description);
-  if (product.price !== null) values[f.price] = [product.price.toFixed(2)];
+  if (product.priceOverride !== null) values[f.price] = [product.priceOverride.toFixed(2)];
   put(values, f.gtin, product.gtin);
   put(values, f.partNumber, product.partNumber);
   put(values, f.extraSpecs, extraSpecsText(product.extraSpecs));

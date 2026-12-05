@@ -17,7 +17,7 @@
                   6x139.7 patterns, several diameters and finishes;
      accessories  Lug nuts (with thread sizes), lug bolts, wheel locks, centre
                   caps, hub rings, TPMS, one with no brand;
-     every vendor price is replaced by 100.00 (vendor prices are staff-only data).
+     vendor prices vary deterministically; one product has two costs, one has none (D197).
    --------------------------------------------------------------------------- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -104,10 +104,24 @@ for (const [type, n, filter = () => true] of accessoryPlan) {
 take(accessories.find((r) => !r.brand));
 
 /* Vendor prices are staff-only data (D125) and have no business in a committed
-   file: every source price becomes a plain 100.00. The importer needs one. */
+   file, but the storefront price is derived from them (D197), so they vary,
+   deterministically: each source price is 40.00 to 199.00 from a checksum of
+   its row id and slot. Two rows are set by hand for the specs: one product
+   with two sources at different costs (120.00 and 80.00: the cheaper counts)
+   and one with no usable cost (a blank source price: `Price on request`). */
+const checksum = (text) => [...text].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 100003, 7);
 for (const r of picked.values()) {
-  for (const key of Object.keys(r)) if (/^source_price_\d+$/.test(key) && r[key]) r[key] = "100.00";
+  for (const key of Object.keys(r)) {
+    if (/^source_price_\d+$/.test(key) && r[key]) r[key] = (40 + (checksum(`${r.row_id}:${key}`) % 160)).toFixed(2);
+  }
 }
+const multi = [...picked.values()].find((r) => r.source_vendor_2 && r.source_price_2);
+if (multi) {
+  multi.source_price_1 = "120.00";
+  multi.source_price_2 = "80.00";
+}
+const unpriced = [...picked.values()].find((r) => r.category === "accessories" && !r.brand && !r.source_vendor_2);
+if (unpriced) unpriced.source_price_1 = "";
 
 const quote = (value) => (/[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
 const lines = [header.join(",")];

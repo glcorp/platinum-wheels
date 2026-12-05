@@ -228,6 +228,7 @@ function readFilter(formData: FormData): AdminProductFilter | null {
   const rawType = readString(formData, PRODUCT_STATUS_FIELD.filterAccessoryType);
   const rawRim = readString(formData, PRODUCT_STATUS_FIELD.filterRim);
   const rawNoPhoto = readString(formData, PRODUCT_STATUS_FIELD.filterNoPhoto);
+  const rawNoPrice = readString(formData, PRODUCT_STATUS_FIELD.filterNoPrice);
   const category = PRODUCT_CATEGORIES.find((value) => value === rawCategory);
   const status = PRODUCT_STATUSES.find((value) => value === rawStatus);
   const accessoryType = ACCESSORY_KINDS.find((value) => value === rawType);
@@ -240,6 +241,7 @@ function readFilter(formData: FormData): AdminProductFilter | null {
   if (accessoryType !== undefined && category !== "accessories") return null;
   if (rim !== undefined && !(Number.isFinite(rim) && rim > 0)) return null;
   if (rawNoPhoto !== "" && rawNoPhoto !== "1") return null;
+  if (rawNoPrice !== "" && rawNoPrice !== "1") return null;
   return {
     search: readString(formData, PRODUCT_STATUS_FIELD.filterSearch) || undefined,
     brand: readString(formData, PRODUCT_STATUS_FIELD.filterBrand) || undefined,
@@ -249,6 +251,7 @@ function readFilter(formData: FormData): AdminProductFilter | null {
     accessoryType,
     rim,
     noPhoto: rawNoPhoto === "1" ? true : undefined,
+    noPrice: rawNoPrice === "1" ? true : undefined,
   };
 }
 

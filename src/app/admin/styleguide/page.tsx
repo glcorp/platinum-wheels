@@ -63,6 +63,7 @@ const SAMPLE_TIRE: CatalogProduct = {
   name: "Antarctica Sport 215/55R16 97H XL",
   description: null,
   price: 129.99,
+  priceOverride: null,
   status: "published",
   gtin: null,
   partNumber: null,
@@ -104,6 +105,7 @@ const SAMPLE_UNBRANDED: CatalogProduct = {
   name: "Chrome Valve Stem Caps",
   description: null,
   price: null,
+  priceOverride: null,
   status: "published",
   gtin: null,
   partNumber: null,
@@ -299,7 +301,7 @@ export default async function AdminStyleguidePage() {
             </Row>
             <Row label="List card · hidden, no price">
               <ul className="max-w-measure">
-                <AdminProductCard product={{ ...SAMPLE_TIRE, status: "hidden", price: null }} csrfToken={csrfToken} inert />
+                <AdminProductCard product={{ ...SAMPLE_TIRE, status: "hidden", price: null, priceOverride: null }} csrfToken={csrfToken} inert />
               </ul>
             </Row>
             <Row label="List card · discontinued">

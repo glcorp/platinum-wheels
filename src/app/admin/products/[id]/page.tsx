@@ -150,6 +150,7 @@ export default async function EditProductPage({
             productId={product.id}
             initialValues={productFormValues(product)}
             lowestVendorPrice={lowestVendorPrice(product.sources)}
+            shownPrice={product.price}
             brands={brands}
             vendors={vendors}
             csrfToken={csrfToken}

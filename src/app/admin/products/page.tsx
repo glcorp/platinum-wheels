@@ -72,6 +72,7 @@ function readQuery(params: SearchParams): ProductListQuery {
     accessoryType,
     rim: Number.isFinite(rim) && rim > 0 ? rim : undefined,
     noPhoto: one(params, PRODUCT_LIST_PARAM.noPhoto) === "1" ? true : undefined,
+    noPrice: one(params, PRODUCT_LIST_PARAM.noPrice) === "1" ? true : undefined,
     page: Number.isFinite(page) && page >= 1 ? Math.trunc(page) : 1,
   };
 }
@@ -88,6 +89,7 @@ function filterParams(query: ProductListQuery): URLSearchParams {
   if (query.vendor) params.set(PRODUCT_LIST_PARAM.vendor, query.vendor);
   if (query.rim !== undefined) params.set(PRODUCT_LIST_PARAM.rim, String(query.rim));
   if (query.noPhoto) params.set(PRODUCT_LIST_PARAM.noPhoto, "1");
+  if (query.noPrice) params.set(PRODUCT_LIST_PARAM.noPrice, "1");
   return params;
 }
 

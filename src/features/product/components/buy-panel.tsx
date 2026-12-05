@@ -197,7 +197,7 @@ export function BuyPanel({ view, breadcrumb, searchParams }: BuyPanelProps) {
                unavailable card. Undrawn on the PDP, so it borrows the card's
                drawn treatment rather than inventing one. */
             unavailable={!product.available}
-            unit={view.config.unit.pdp}
+            unit={product.packOf ? "per set · before tax" : view.config.unit.pdp}
           />
         </div>
       ) : null}

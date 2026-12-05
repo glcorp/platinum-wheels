@@ -26,7 +26,7 @@ catalogue data.
 | `model` | | `P-Zero` | Groups the sizes of one model. Up to 120 characters |
 | `name` | yes | `Pirelli P-Zero 235/45R18 98Y` | The full title. Up to 200 characters |
 | `description` | | | Free text, up to 5,000 characters |
-| `price` | | `129.99` | The display price, a plain number. Blank shows "Inquire for price". Not in the D125 file |
+| `price` | | `129.99` | The display price, a plain number. Blank derives the price from vendor cost, or reads "Price on request" (D195). Not in the D125 file |
 | `gtin` | | `8019227266603` | Barcode (UPC / EAN) |
 | `part_number` | | `CAP8088B-8180` | Wheels and accessories only: the vendor's own code, up to 70 characters. **A tire with one refuses the row** (D142). Part of an accessory's web address |
 | `extra_specs` | | `Sidewall: Black \| Fitment: Audi:2025:A4` | Vendor facts with no column of their own, shown after the specifications in this order. `Label: value` pairs separated by ` \| ` (space, bar, space). A pair splits on its **first** `: `, so a value may hold colons. Labels up to 60 characters, values up to 2,000, at most 40 pairs, no label twice. A pair with no `: ` refuses the row. **A `Part number` or `Mud & snow` pair refuses the row**: they have columns since D142, so a file built before 2026-10-04 must be rebuilt with `npm run catalog:build-csv` |

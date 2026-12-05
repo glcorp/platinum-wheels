@@ -69,6 +69,8 @@ export const PRODUCT_STATUS_FIELD = {
   filterAccessoryType: "filter_accessory_type",
   filterRim: "filter_rim",
   filterNoPhoto: "filter_no_photo",
+  /** D197. `1` or absent. */
+  filterNoPrice: "filter_no_price",
 } as const;
 
 export type ProductStatusState =
@@ -92,6 +94,8 @@ export interface ProductListQuery {
   accessoryType?: AccessoryKind;
   rim?: number;
   noPhoto?: true;
+  /** D197: no staff price and no vendor cost (`Price on request`). */
+  noPrice?: true;
   page?: number;
 }
 
@@ -114,6 +118,8 @@ export const PRODUCT_LIST_PARAM = {
   rim: "rim",
   /** `1` when ticked; absent otherwise. */
   noPhoto: "no_photo",
+  /** `1` when ticked; absent otherwise (D197). */
+  noPrice: "no_price",
   page: "page",
 } as const;
 

@@ -93,10 +93,12 @@ test("never indexed, and no price leaves the server", async ({ request }) => {
   const html = await res.text();
   expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
   expect(html).not.toMatch(/<link rel="canonical"/);
-  // Every fixture product is priced at 100. With prices off (D124) the
-  // number must not reach the page or its flight data.
-  expect(html).not.toMatch(/"price":100\b/);
-  expect(html).not.toMatch(/\$100\b/);
+  // Fixture costs run from 40 to 199 and a price is cost plus margin (D197).
+  // With prices off (D124) no price, and no cost, may reach the page or its
+  // flight data.
+  expect(html).not.toMatch(/"price":\s*[0-9]/);
+  expect(html).not.toMatch(/"vendorPrice"/);
+  expect(html).not.toMatch(/\$[0-9]+\.[0-9]{2}\b/);
 });
 
 /** The header's search: a box from 720, an icon below (D177). */

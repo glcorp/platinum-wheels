@@ -187,8 +187,18 @@ export const products = pgTable(
     name: text("name").notNull(),
     description: text("description"),
 
-    /** Just a number. No currency, tax or unit is implied. May be empty. */
+    /**
+     * The price shown to customers (D197), in CAD, DERIVED by the database and
+     * never written by the app: the staff `priceOverride` when set, else the
+     * cheapest vendor cost above 0 plus the category's margin
+     * (`pw_selling_price`, migration `0010`), else empty (`Price on request`).
+     * Triggers on `products` and `product_sources` keep it current. Every price
+     * read, sort and filter keeps reading this one column.
+     */
     price: numeric("price", { precision: 10, scale: 2, mode: "number" }),
+    /** Staff's own price for this product (the admin's `Display price`); it
+     *  wins over the derived one. Empty = derive (D197). */
+    priceOverride: numeric("price_override", { precision: 10, scale: 2, mode: "number" }),
 
     status: productStatus("status").notNull().default("hidden"),
 
@@ -287,6 +297,10 @@ export const products = pgTable(
     check(
       "products_price_not_negative",
       sql`${t.price} is null or ${t.price} >= 0`,
+    ),
+    check(
+      "products_price_override_positive",
+      sql`${t.priceOverride} is null or ${t.priceOverride} > 0`,
     ),
   ],
 );

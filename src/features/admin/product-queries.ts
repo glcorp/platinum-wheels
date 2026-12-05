@@ -51,6 +51,7 @@ export async function adminListProducts(
     accessoryType: query.accessoryType,
     rim: query.rim,
     noPhoto: query.noPhoto,
+    noPrice: query.noPrice,
     limit: PRODUCT_LIST_PAGE_SIZE,
     offset: (page - 1) * PRODUCT_LIST_PAGE_SIZE,
   });
