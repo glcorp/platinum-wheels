@@ -40,14 +40,14 @@ export default defineConfig({
   outputDir: "test-results",
   use: {
     baseURL: BASE_URL,
-    /* The winter pop-up (D198) opens a second after load in season and would
-       sit over every test that clicks the page. Every browser starts as a
-       visitor who closed it just now (the 7-day memory, `winter.ts`), so it
-       stays away; `top-bar.spec.ts` overrides this to test the pop-up itself. */
+    /* The winter pop-up (D198, D200) opens half a second after every page load
+       in season and would sit over every test that clicks the page. Every
+       browser starts opted out (`winter.ts`, `WINTER_OPT_OUT_KEY`), so it stays
+       away; `top-bar.spec.ts` clears that to test the pop-up itself. */
     storageState: {
       cookies: [],
       origins: [
-        { origin: BASE_URL, localStorage: [{ name: "pw-winter-popup", value: String(Date.now()) }] },
+        { origin: BASE_URL, localStorage: [{ name: "pw-winter-popup", value: "off" }] },
       ],
     },
     trace: "retain-on-failure",
