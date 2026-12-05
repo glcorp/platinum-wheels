@@ -15,6 +15,7 @@ rather than replaced by an auth system. Since D105b the folder also holds the pr
 (gated reads and Server Actions), and since D116–D118 its screens, photo upload (R2 since D126b) and the admin home.
 
 ## Owns
+- [`top-bar-actions.ts`](top-bar-actions.ts) — `"use server"`, `saveTopBarAction`: `requireAdminAction()` first, four fields (show, text, link, colour), the link through `parseTopBarLink()`, then `saveTopBar()` and `updateTag(TOP_BAR_TAG)` (D198). [`components/top-bar-form.tsx`](components/top-bar-form.tsx) is its client island: a live preview of the storefront's own `TopBarView` at desktop and phone size (`inert`, so its link cannot navigate the admin), Yes/No, text with a counter, link with three quick-link buttons, four colour swatches. It submits through `startTransition(() => formAction(data))` rather than the bare `action`, because React 19 resets a form after its action and unchecked the controlled radios. Admin now imports `src/features/banner/` (`types`, `store`, `cache-tag`, `TopBarView`), a one-way edge.
 
 - [`host-routing.ts`](host-routing.ts) — which host serves the admin and at what paths (D115), and `/pay`
   (D105). A pure function with no imports, so it is testable without Next; `src/proxy.ts` is its only

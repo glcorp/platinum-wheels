@@ -55,6 +55,7 @@ rules in this file apply to all of them.
   `<main>`, one robots meta). Parked specs that assume 1,058 Model options at load (`finder`, `nojs`,
   `results`, `crawl`, `environment`, `product`) must focus a finder select first, or read
   `#finder-model-all` with JS off, when they return.
+- `e2e/top-bar.spec.ts` (D198, 2026-12-05) — in the fixture gate, `chromium-1440`. Signs in, saves the top bar (Yes, text, quick link, Lime) and checks the storefront shows it above the header as a whole-bar link in the lime token and that the header stays sticky; turns it off again. Refuses `javascript:` and a shown bar with no text. The winter pop-up tests use Playwright's fake clock (December and July dates, a 3.5 s run): opens once with one link to `/tires?season=winter`, no place names, 7-day memory in `localStorage`, closes with Escape and an outside click, never in summer or on `/cart` and `/about`, shows on `/wheels`.
 - `e2e/accessory-types.spec.ts` (D195) — in the fixture gate, `chromium-1440`, sets its own 390 and 1280
   viewports. The accessory type row: above the heading, 44px links, scrolls inside its box, a tap sets and
   clears `type` and the panel's checkbox agrees, the active chip is in view on load, vehicle params survive,
@@ -93,7 +94,7 @@ rules in this file apply to all of them.
   :3100 — **so after any `src/` change, stop that server first** or the suite tests the old build.
 - **`npm run test:e2e:fixture`** is the one command: Postgres (`:55600`), the fixture loaded, photos
   (`:3590`), `next build` and `next start` (`:3500`), Playwright on `chromium-1440` over `seo routes smoke
-  error-boundary cart-send pay-states pay-stripe search admin-save listings finder-fit e2e/sku vendor-codes accessory-types`
+  error-boundary cart-send pay-states pay-stripe search admin-save listings finder-fit e2e/sku vendor-codes accessory-types top-bar`
   (**each name is a pattern on the whole file path**: a bare `sku` matched every spec in a checkout folder named
   `…-sku`, so a narrower pattern is safer, D193), then a **second build with `SEARCH_INDEXING_ENABLED=true`
   and `seo` again** (the flag is fixed at build time, D112), then everything stopped. Pass Playwright arguments

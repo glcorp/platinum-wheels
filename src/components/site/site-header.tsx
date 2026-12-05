@@ -35,6 +35,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CartLink } from "@/components/site/cart-link";
+import { TopBar } from "@/features/banner/components/top-bar";
 import { SiteSearch } from "@/components/site/site-search";
 import { SiteNavDrawer, type SiteNavDrawerLink } from "@/components/site/site-nav-drawer";
 import {
@@ -92,6 +93,10 @@ export function SiteHeader({
   }));
 
   return (
+    <>
+    {/* D198: the top bar, above the header and in normal flow, so it scrolls
+        away and the header below stays pinned. Draws nothing when off. */}
+    <TopBar />
     <header
       /* D92b: pinned through every route transition — see the file header and
          `::view-transition-group(site-header)` in globals.css. An inline
@@ -111,8 +116,15 @@ export function SiteHeader({
                the hero, which scrolls away. Solid `--bg` rather than the drawn
                92% `--scrim-strong`: pinned over the page, 8% of whatever
                scrolled under it showed through. Over the photo the two are
-               nearly the same. DEVIATIONS #121. */
-            "bg-bg border-border fixed inset-x-0 top-0 z-30 h-17 border-b px-4 sm:h-22 sm:px-8 md:px-12"
+               nearly the same. DEVIATIONS #121.
+               D198 (the top bar above it): `sticky` with a negative bottom
+               margin equal to its own height, not `fixed`. A fixed header
+               would sit on top of the bar at scroll 0. In flow it follows the
+               bar, the hero slides under it exactly as before (the negative
+               margin hands its height back), and once the bar scrolls away it
+               pins at the top as it always did. With no bar the page is
+               unchanged. DEVIATIONS #150. */
+            "bg-bg border-border sticky top-0 z-30 -mb-17 h-17 border-b px-4 sm:-mb-22 sm:h-22 sm:px-8 md:px-12"
           : /* solid: the same bar, sticky at the top of every other page
                (owner, 2026-10-07). Background as measured on the artboards
                (results-desktop.html:86) — see deviation note above. z-30
@@ -260,5 +272,6 @@ export function SiteHeader({
         </div>
       </nav>
     </header>
+    </>
   );
 }

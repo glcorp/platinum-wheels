@@ -34,11 +34,12 @@ import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/admin/auth-actions";
 import { ADMIN_CSRF_FIELD, ADMIN_ROUTES } from "@/features/admin/types";
 
-export type AdminSection = "home" | "paymentLinks" | "products";
+export type AdminSection = "home" | "paymentLinks" | "products" | "topBar";
 
 const SECTIONS = [
   { key: "paymentLinks", label: "Payment links", href: ADMIN_ROUTES.paymentLinks },
   { key: "products", label: "Products", href: ADMIN_ROUTES.products },
+  { key: "topBar", label: "Top bar", href: ADMIN_ROUTES.topBar },
 ] as const;
 
 /** `csrfToken` comes from the page's `requireAdminSession()`; sign out is a

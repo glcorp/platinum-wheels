@@ -8,6 +8,7 @@ from `src/features/*` and `src/components/*`. If a page here starts holding layo
 logic, the parity baseline and the feature boundary both stop meaning anything.
 
 ## Owns
+- [`layout.tsx`](layout.tsx) — **new (D198).** Renders `children` and mounts `WinterPopup`. Chrome is still per page (D38); this layout exists only so the seasonal pop-up outlives page changes and its timer is not restarted. Never move the pop-up to the root layout: the admin host shares it.
 - [`page.tsx`](page.tsx) — route `/`. Composition only: `SiteHeader variant="over-hero"`, the eight home
   sections in manifest order, `SiteFooter`. Parity: `design/reports/home.md`.
 - [`tires/page.tsx`](tires/page.tsx) — route `/tires`, **built** 2026-09-21 as `/results` and moved

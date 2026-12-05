@@ -9,6 +9,7 @@ the storefront's quote-first flow has somewhere to terminate (the owner raises a
 so staff can keep the catalogue (D116). Delete this folder and `src/features/admin/` has no entry point.
 
 ## Owns
+- [`top-bar/page.tsx`](top-bar/page.tsx) — `/top-bar` (D198): the storefront top bar's four settings and a live preview. Gated by `requireAdminSession()`; a failed read renders the empty form with a note. `AdminTopBar`'s `current` gains `topBar` and a third section link. The winter pop-up has no page here by owner ruling.
 
 - [`layout.tsx`](layout.tsx) — admin metadata and `robots: noindex`. Renders **no chrome** (see Rules).
 URLs below are the admin host's.

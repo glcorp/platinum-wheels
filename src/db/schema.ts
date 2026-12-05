@@ -422,3 +422,6 @@ export type NewPaymentEvent = typeof paymentEvents.$inferInsert;
 // re-exported here because `drizzle.config.ts` and `client.ts` both read the
 // schema from this one module.
 export * from "./catalog-schema";
+
+// The storefront top bar (D198).
+export * from "./site-schema";
