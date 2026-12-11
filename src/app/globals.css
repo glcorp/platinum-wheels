@@ -55,7 +55,7 @@
   --winter: #7fe3f0;
   --winter-edge: #3fb8ca;
   --on-winter: #0b0b0d;
-  --winter-panel: #10262a; /* D198: the winter pop-up's tire thumbnail ground, --winter at ~12% over --bg */
+  --winter-panel: #10262a; /* D198: the winter pop-up's photo ground until the photo loads (and its tire thumbnail's, until D201), --winter at ~12% over --bg */
   --all-season: #d9c29a;
   --on-season: #0b0b0d;
 
@@ -2180,7 +2180,9 @@ dialog:modal {
    Winter pop-up (D198, DEVIATIONS #151) — `winter-popup.tsx` only.
 
    The approved design (design/reports/top-bar-and-winter-popup.md): a winter
-   photo, a translucent 7 °C card and one link. Below 720px it is a bottom
+   photo with a translucent card, and a panel beside it. Since D201 the card
+   holds the headline ("Save up to 15% this winter") and the panel the two
+   offers, each a link, split by a hairline. Below 720px it is a bottom
    sheet that slides up, from 720px a centred dialog that fades and rises. The
    native `<dialog>` is the panel; nothing sits between it and its two columns,
    so a click that lands on the dialog itself is a click on the backdrop.
@@ -2193,10 +2195,10 @@ dialog:modal {
    over bright snow), the winter aqua edge (#7fe3f0 at 42%), a black shadow at
    45% and a white inner highlight at 14%. No backdrop blur: that stays banned.
 
-   Entrance, about 1.2 seconds in all: sheet or dialog 300ms, photo settling in
-   from a 7% zoom, the card rising in at 380ms, its aqua top line drawing
-   across at 560ms, then the text rising one line after another at 60ms
-   steps. The number's count-down is in the component. Reduced motion removes
+   Entrance, about 1.5 seconds in all: sheet or dialog 300ms, photo settling in
+   from a 7% zoom, the headline card rising in at 180ms, its aqua top line
+   drawing across at 360ms, then the two offers rising at 300ms and 380ms. The
+   percentages count up from 0 in the component (D201). Reduced motion removes
    every animation outright: the `*` kill below sets durations but not delays,
    which would leave the staggered pieces hidden.
    --------------------------------------------------------------------------- */
@@ -2226,9 +2228,10 @@ dialog:modal {
 
 .wpop-photo {
   position: relative;
-  /* 164px, not 150: the card sits at the bottom right on a phone, clear of the
-     car and of the close button, and needs the height to clear both. */
-  height: 164px;
+  /* 180px: on a phone the headline card sits at the bottom left and the close
+     button at the top right, and the height keeps a band of photo above the
+     card (D201; was 164px for the 7 °C card). */
+  height: 180px;
   background: var(--winter-panel);
   overflow: hidden;
 }
@@ -2269,14 +2272,19 @@ dialog:modal {
   transform-origin: left;
 }
 
-.wpop-cta {
-  transition:
-    background-color var(--duration-feedback) var(--ease-card),
-    border-color var(--duration-feedback) var(--ease-card);
+/* The two offers (D201). A hairline between them, as the client's own mock-up
+   separates them; each is one link, so the whole offer is the tap target. */
+.wpop-offer + .wpop-offer {
+  border-top: 1px solid var(--border-strong);
 }
 
-.wpop-cta-thumb,
-.wpop-cta-arrow {
+.wpop-offer-cta {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--duration-feedback) var(--ease-card);
+}
+
+.wpop-offer-arrow {
   transition: transform var(--duration-state) var(--ease-card);
 }
 
@@ -2302,15 +2310,11 @@ dialog:modal {
 }
 
 @media (hover: hover) {
-  .wpop-cta:hover {
-    background-color: #0e1d20;
+  .wpop-offer:hover .wpop-offer-cta {
+    text-decoration-color: var(--winter);
   }
 
-  .wpop-cta:hover .wpop-cta-thumb {
-    transform: scale(1.06) rotate(-3deg);
-  }
-
-  .wpop-cta:hover .wpop-cta-arrow {
+  .wpop-offer:hover .wpop-offer-arrow {
     transform: translateX(4px);
   }
 }
@@ -2366,11 +2370,11 @@ dialog:modal {
 }
 
 .wpop[open] .wpop-tile {
-  animation: wpop-rise 460ms var(--ease-arrive) 380ms both;
+  animation: wpop-rise 460ms var(--ease-arrive) 180ms both;
 }
 
 .wpop[open] .wpop-tile::before {
-  animation: wpop-sweep 760ms var(--ease-arrive) 560ms both;
+  animation: wpop-sweep 760ms var(--ease-arrive) 360ms both;
 }
 
 .wpop[open] .wpop-body > * {
@@ -2378,23 +2382,11 @@ dialog:modal {
 }
 
 .wpop[open] .wpop-body > :nth-child(1) {
-  animation-delay: 160ms;
+  animation-delay: 300ms;
 }
 
 .wpop[open] .wpop-body > :nth-child(2) {
-  animation-delay: 220ms;
-}
-
-.wpop[open] .wpop-body > :nth-child(3) {
-  animation-delay: 280ms;
-}
-
-.wpop[open] .wpop-body > :nth-child(4) {
-  animation-delay: 340ms;
-}
-
-.wpop[open] .wpop-body > :nth-child(5) {
-  animation-delay: 400ms;
+  animation-delay: 380ms;
 }
 
 @media (min-width: 720px) {

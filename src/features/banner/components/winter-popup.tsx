@@ -19,33 +19,65 @@ import {
    storefront layout (`src/app/(storefront)/layout.tsx`) so it survives page
    changes and its timer is not restarted by each one.
 
-   NO ARTBOARD DRAWS THIS. It is the design approved on 2026-12-05
-   (`design/reports/top-bar-and-winter-popup.md`, DEVIATIONS #151): a winter
-   photo, a translucent 7 °C card, one link to winter tires. Fixed: nothing
-   about it is editable in the admin (owner's ruling).
+   NO ARTBOARD DRAWS THIS. The frame (photo, translucent card, close cross,
+   sheet and dialog) is the design approved on 2026-12-05
+   (`design/reports/top-bar-and-winter-popup.md`, DEVIATIONS #151). The
+   message is the client's winter offer (D201, 2026-12-11): the card on the
+   photo carries the headline, "Save up to 15% this winter", and the panel
+   beside it the two offers, 10% off all wheels and 15% off complete winter
+   packages, each a link. Fixed: nothing about it is editable in the admin
+   (owner's ruling).
 
    When it shows: November 1 to March 31 (Eastern time), on `/`, `/tires`,
    `/wheels` and `/accessories` only, half a second after every full page load,
    never over another open dialog. Closing it only closes it for that page
-   load: there is no memory (owner, 2026-12-05, D200). It closes with the cross, Escape, a click outside, the link, or by
-   leaving those pages (owner, 2026-12-05: no Not now button). All of it is client-side, so the pages that
-   carry it stay static and the season turns over without a deploy.
+   load: there is no memory (owner, 2026-12-05, D200). It closes with the
+   cross, Escape, a click outside, either link, or by leaving those pages
+   (owner, 2026-12-05: no Not now button). All of it is client-side, so the
+   pages that carry it stay static and the season turns over without a deploy.
 
    A native `<dialog>` opened with `showModal()`: the browser gives the focus
-   trap, Escape and the inert page behind it. The photo and the tire thumbnail
-   are rendered (eager, into the closed dialog) as soon as the visitor is
-   eligible, so they are usually loaded when it opens half a second later. A visitor
-   who is not eligible renders nothing at all.
+   trap, Escape and the inert page behind it. The photo is rendered (eager,
+   into the closed dialog) as soon as the visitor is eligible, so it is usually
+   loaded when it opens half a second later. A visitor who is not eligible
+   renders nothing at all.
 
    Motion is all CSS on `dialog[open]` (globals.css, "winter pop-up"), except
-   the number, which counts down from 20 to 7 here. Reduced motion shows 7
-   straight away and no movement.
+   the two percentages, which count up from 0 here, one after the other.
+   Reduced motion shows 10 and 15 straight away and no movement. The counting
+   figures are hidden from assistive tech; each link carries its offer as
+   plain text.
    --------------------------------------------------------------------------- */
 
-const COUNT_FROM = 20;
-const COUNT_TO = 7;
-const COUNT_DELAY_MS = 560;
-const COUNT_MS = 1000;
+type Offer = {
+  percent: number;
+  /** Set beside the figure, on its baseline: "10%  off all wheels". */
+  title: string;
+  /** What the offer covers, when the title alone does not say it. */
+  detail?: string;
+  href: string;
+  /** Two words at most (`.claude/rules/ui.md`). */
+  cta: string;
+};
+
+/** The client's two offers, his facts exactly (WhatsApp, 2026-12-11). */
+const OFFERS: readonly Offer[] = [
+  { percent: 10, title: "Off all wheels", href: ROUTES.wheels, cta: "Shop wheels" },
+  {
+    percent: 15,
+    title: "Off complete winter packages",
+    detail: "Winter tires, wheels, TPMS sensors and lug nuts",
+    href: ROUTES.winter,
+    cta: "Winter tires",
+  },
+];
+
+/** The count starts as the panel's lines finish rising, and the second figure
+ *  follows the first by a beat. */
+const COUNT_DELAY_MS = 420;
+const COUNT_MS = 900;
+const COUNT_STAGGER_MS = 160;
+const COUNT_DONE = Number.POSITIVE_INFINITY;
 
 const noopSubscribe = () => () => {};
 
@@ -61,12 +93,20 @@ function useEligible(): boolean {
   );
 }
 
+/** The figure an offer shows `elapsed` ms into the count (ease-out cubic). */
+function countedPercent(percent: number, index: number, elapsed: number): number {
+  const k = Math.min(1, Math.max(0, (elapsed - index * COUNT_STAGGER_MS) / COUNT_MS));
+  return Math.round(percent * (1 - Math.pow(1 - k, 3)));
+}
+
 export function WinterPopup() {
   const pathname = usePathname();
   const allowed = WINTER_POPUP_PATHS.includes(pathname);
   const eligible = useEligible();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [degrees, setDegrees] = useState(COUNT_TO);
+  // Milliseconds into the count; `COUNT_DONE` shows the final figures, which
+  // is what a reduced-motion visitor (and the server) always sees.
+  const [elapsed, setElapsed] = useState(COUNT_DONE);
 
   // Open once per page load, half a second in. Leaving the allowed pages
   // before then cancels it.
@@ -79,13 +119,13 @@ export function WinterPopup() {
       dialog.showModal();
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const start = performance.now() + COUNT_DELAY_MS;
+      const end = COUNT_MS + COUNT_STAGGER_MS * (OFFERS.length - 1);
       const tick = (now: number) => {
-        const k = Math.min(1, Math.max(0, (now - start) / COUNT_MS));
-        const eased = 1 - Math.pow(1 - k, 3);
-        setDegrees(Math.round(COUNT_FROM + (COUNT_TO - COUNT_FROM) * eased));
-        if (k < 1) frame = window.requestAnimationFrame(tick);
+        const t = Math.max(0, now - start);
+        setElapsed(t >= end ? COUNT_DONE : t);
+        if (t < end) frame = window.requestAnimationFrame(tick);
       };
-      setDegrees(COUNT_FROM);
+      setElapsed(0);
       frame = window.requestAnimationFrame(tick);
     }, WINTER_OPEN_DELAY_MS);
     return () => {
@@ -94,7 +134,7 @@ export function WinterPopup() {
     };
   }, [eligible, allowed]);
 
-  // A page change closes it: the link goes to another page, and a visitor who
+  // A page change closes it: the links go to other pages, and a visitor who
   // reaches the cart or a product page must never find it still open.
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -131,59 +171,50 @@ export function WinterPopup() {
           sizes="(min-width: 720px) 440px, 100vw"
           className="object-cover"
         />
-        <div className="wpop-tile absolute right-3 bottom-3 flex flex-col gap-1 px-3 pt-2.5 pb-2.5 sm:right-auto sm:bottom-5 sm:left-5 sm:gap-1.5 sm:px-5 sm:pt-4 sm:pb-3.5">
-          <span className="sr-only">7 °C. All-season tires harden below this.</span>
-          <b
-            aria-hidden="true"
-            className="display text-winter text-display-40 leading-flat font-bold tabular-nums sm:text-display-88"
-          >
-            {degrees} °C
-          </b>
-          <span aria-hidden="true" className="text-ink text-12 max-w-44 leading-normal font-medium sm:text-14 sm:max-w-48">
-            All-season tires harden below this.
+        <div className="wpop-tile absolute bottom-3 left-3 flex flex-col items-start gap-2 px-3.5 pt-3 pb-3 sm:bottom-5 sm:left-5 sm:gap-3 sm:px-5 sm:pt-4.5 sm:pb-4.5">
+          <span className="label text-winter tracking-14 flex items-center gap-2 text-12 font-semibold sm:text-13">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 fill-none stroke-current sm:size-4" strokeWidth="2">
+              <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" />
+            </svg>
+            Winter offer
           </span>
+          <h2 id="wpop-title" className="display text-ink text-display-32 sm:text-display-48">
+            <span className="block">Save up to 15%</span> <span className="block">this winter</span>
+          </h2>
         </div>
       </div>
 
-      <div className="wpop-body flex flex-col items-start justify-center gap-3 px-4 pt-4 pb-3 sm:gap-4 sm:px-8 sm:pt-12 sm:pb-6 md:px-12">
-        <span className="font-display text-winter tracking-14 flex items-center gap-2 text-14 font-semibold uppercase">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current" strokeWidth="2">
-            <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" />
-          </svg>
-          Winter season
-        </span>
-        <h2 id="wpop-title" className="display text-ink text-display-36 sm:text-display-48 md:text-display-56">
-          Winter tires
-        </h2>
-        <p className="text-ink-muted text-15 leading-relaxed sm:text-17 sm:max-w-measure">
-          From November to March, roads across Canada stay cold. Get set up before the first snow.
-        </p>
-        <Link
-          href={ROUTES.winter}
-          onClick={close}
-          className="wpop-cta bg-bg border-winter group mt-1 grid w-full grid-cols-[72px_1fr_44px] items-center border sm:mt-2 sm:grid-cols-[104px_1fr_52px]"
-        >
-          <span className="bg-winter-panel flex size-18 items-center justify-center overflow-hidden sm:size-26">
-            <Image
-              src="/images/products/zmax-winterhawk.webp"
-              alt=""
-              width={104}
-              height={104}
-              loading="eager"
-              sizes="104px"
-              className="wpop-cta-thumb size-full object-contain p-1.5"
-            />
-          </span>
-          <span className="flex min-w-0 flex-col gap-0.5 px-3 sm:px-4.5">
-            <span className="display text-ink text-display-24 sm:text-display-28">Shop now</span>
-            <span className="text-ink-muted text-13 sm:text-15">Search by vehicle or size</span>
-          </span>
-          <span className="wpop-cta-arrow text-winter flex items-center justify-center" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="size-5.5 fill-none stroke-current" strokeWidth="2.2">
-              <path d="M4 12h15M13 6l6 6-6 6" />
-            </svg>
-          </span>
-        </Link>
+      <div className="wpop-body pb-safe flex flex-col justify-center px-4 pt-1 sm:px-8 sm:pt-14 sm:pb-8 md:px-10">
+        {OFFERS.map((offer, index) => (
+          <Link
+            key={offer.href}
+            href={offer.href}
+            onClick={close}
+            className="wpop-offer group flex items-baseline gap-4 py-4 sm:flex-col sm:items-start sm:gap-2.5 sm:py-6"
+          >
+            <span className="sr-only">
+              {offer.percent}% {offer.title.toLowerCase()}.{offer.detail ? ` ${offer.detail}.` : ""} {offer.cta}
+            </span>
+            <span
+              aria-hidden="true"
+              className="wpop-figure display text-winter text-display-56 w-23 shrink-0 tabular-nums sm:w-auto sm:text-display-88"
+            >
+              {elapsed === COUNT_DONE ? offer.percent : countedPercent(offer.percent, index, elapsed)}%
+            </span>
+            <span aria-hidden="true" className="flex min-w-0 flex-col items-start gap-1.5 sm:gap-2">
+              <span className="display text-ink text-display-24 sm:text-display-28">{offer.title}</span>
+              {offer.detail ? (
+                <span className="text-ink-muted text-14 leading-normal sm:text-15">{offer.detail}</span>
+              ) : null}
+              <span className="label text-ink tracking-12 mt-1.5 flex min-h-6 items-center gap-2 text-12 sm:mt-2 sm:text-13">
+                <span className="wpop-offer-cta">{offer.cta}</span>
+                <svg viewBox="0 0 24 24" className="wpop-offer-arrow text-winter size-4.5 fill-none stroke-current" strokeWidth="2.2">
+                  <path d="M4 12h15M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </span>
+          </Link>
+        ))}
       </div>
     </dialog>
   );

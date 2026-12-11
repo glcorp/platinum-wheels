@@ -8,7 +8,7 @@ imported (`layout.tsx:3`) and the only place the font faces are attached. Break 
 entire site loses its type or its palette at once.
 
 ## Owns
-- `globals.css` also holds the **winter pop-up block** (D198, DEVIATIONS #151): `.wpop*` shell, the translucent 7 °C card (`.wpop-tile`, the one shadowed, see-through surface in the storefront) and the entrance animations, with their own reduced-motion rule. `--winter-panel` is its new token. `hero-fit-finder` also subtracts `var(--topbar-h, 0px)`.
+- `globals.css` also holds the **winter pop-up block** (D198, DEVIATIONS #151): `.wpop*` shell, the translucent photo card (`.wpop-tile`, the one shadowed, see-through surface in the storefront; the 7 °C card until D201, the offer's headline since), the offer rows (`.wpop-offer`, D201) and the entrance animations, with their own reduced-motion rule. `--winter-panel` is its new token. `hero-fit-finder` also subtracts `var(--topbar-h, 0px)`.
 - [`globals.css`](globals.css) (~1,230 ln) — the token system. See Rules. Cite it by utility or token
   **name**, not line: every insertion shifts the numbers (`HANDOFF.md` §8.21), and several `:NNN` citations
   below predate the D92b motion block and are approximate.

@@ -8,7 +8,7 @@
  * end of the save test so the other specs see the storefront as they always did.
  *
  * The pop-up depends on the date (November 1 to March 31, Eastern time) and on a
- * 1 second timer, so those tests install Playwright's fake clock instead of
+ * half-second timer (D200), so those tests install Playwright's fake clock instead of
  * waiting or hoping the suite runs in winter.
  */
 import { test, expect, type Page } from "@playwright/test";
@@ -140,18 +140,25 @@ test.describe("winter pop-up", () => {
     await page.clock.runFor(1000);
   }
 
-  test("opens half a second in with one link to winter tires, and comes back on every reload", async ({ page }) => {
+  test("opens half a second in with the winter offer, and comes back on every reload", async ({ page }) => {
     await openAt(page, "/", WINTER);
     const dialog = page.locator("dialog.wpop");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { name: "Winter tires" })).toBeVisible();
-    await expect(dialog.getByRole("link")).toHaveCount(1);
+    // The client's offer (D201): one headline, two offers, each its own link.
+    await expect(dialog.getByRole("heading", { name: "Save up to 15% this winter" })).toBeVisible();
+    await expect(dialog.getByRole("link")).toHaveCount(2);
+    await expect(dialog.getByRole("link", { name: /^10% off all wheels/ })).toHaveAttribute("href", "/wheels");
+    const packages = dialog.getByRole("link", { name: /^15% off complete winter packages/ });
+    await expect(packages).toHaveAttribute("href", "/tires?season=winter");
+    await expect(packages).toContainText("Winter tires, wheels, TPMS sensors and lug nuts");
+    // The figures count up from 0 and land on the client's numbers.
+    await page.clock.runFor(2000);
+    await expect(dialog.locator(".wpop-figure")).toHaveText(["10%", "15%"]);
     // One way out besides the cross: no "Not now" button (owner, 2026-12-05).
     await expect(dialog.getByRole("button")).toHaveCount(1);
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
-    await expect(dialog.getByRole("link")).toHaveAttribute("href", "/tires?season=winter");
-    // No place names (owner, 2026-12-05).
-    await expect(dialog).not.toContainText(/Brampton|Ontario/);
+    // No place names (owner, 2026-12-05), no invented terms (D201).
+    await expect(dialog).not.toContainText(/Brampton|Ontario|checkout|expires|until/i);
 
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
@@ -208,14 +215,24 @@ test.describe("winter pop-up", () => {
     }
   });
 
-  test("shows on the wheels page, and the link opens the winter tires list", async ({ page }) => {
+  test("shows on the wheels page, and the packages link opens the winter tires list", async ({ page }) => {
     await openAt(page, "/wheels", WINTER);
     const dialog = page.locator("dialog.wpop");
     await expect(dialog).toBeVisible();
     // Real time again for the navigation: the router's transition timers are faked otherwise.
     await page.clock.resume();
-    await dialog.getByRole("link").click();
+    await dialog.getByRole("link", { name: /^15% off complete winter packages/ }).click();
     await expect(page).toHaveURL(/\/tires\?season=winter/);
+    await expect(page.locator("dialog.wpop[open]")).toHaveCount(0);
+  });
+
+  test("the wheels offer opens the wheels list and closes the pop-up", async ({ page }) => {
+    await openAt(page, "/", WINTER);
+    const dialog = page.locator("dialog.wpop");
+    await expect(dialog).toBeVisible();
+    await page.clock.resume();
+    await dialog.getByRole("link", { name: /^10% off all wheels/ }).click();
+    await expect(page).toHaveURL(/\/wheels$/);
     await expect(page.locator("dialog.wpop[open]")).toHaveCount(0);
   });
 });
