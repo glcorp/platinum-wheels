@@ -28,6 +28,9 @@ this folder and the header loses its top bar and the home page its winter dialog
   the four pages, a 0.5 s delay (D200; 3 s at first, 1 s under D199), and `winterOptedOut()`. **No memory of a close** (D200).
 - [`components/winter-popup.tsx`](components/winter-popup.tsx) — leaf island, a native `<dialog>`. Mounted
   once by `src/app/(storefront)/layout.tsx`. Styles and motion are the "Winter pop-up" block in `globals.css`.
+  Since D201 it carries the client's winter offer: the headline on the photo card, and the two offers
+  (`OFFERS`: 10% off all wheels → `/wheels`, 15% off complete winter packages → `/tires?season=winter`),
+  each one link, whose figures count up from 0.
 
 ## Rules
 - **The top bar has four settings and no more** (D198): show on site, text, link, colour. No dates, no
@@ -37,12 +40,15 @@ this folder and the header loses its top bar and the home page its winter dialog
   admin side. On the admin side, only customization is the top running banner."* Next winter's change is a code change.
 - **A link is a path or `https://`.** `parseTopBarLink()` runs on save and again on render, so a hand-written
   row cannot put a `javascript:` URL into an `href`. Paths use `next/link`; `https://` opens in a new tab.
-- **No place names.** The pop-up reads "roads across Canada" and the season runs on Eastern time without
+- **No place names.** The pop-up names no city or province, and the season runs on Eastern time without
   saying so on screen (owner, 2026-12-05, after D196).
+- **The offer is the client's, word for word in its facts** (D201): 10% on all wheels, 15% on complete winter
+  packages (winter tires, wheels, TPMS sensors and lug nuts). No end date, no "at checkout", no fine print
+  unless the client gives it. Changing a number or what a package contains needs his word.
 - **The pop-up renders nothing for an ineligible visitor** (out of season, or opted out): no DOM,
   no image fetch. Eligibility is read at hydration with `useSyncExternalStore`, never by setting state in an effect.
-- **The pop-up has a close cross and no "Not now" button** (owner, 2026-12-05, D199). The cross is a solid winter-blue square with a heavy dark cross. Escape, a click outside and the link also close it.
-- **The 7 °C card is the one place with a shadow and a see-through fill** (owner ruling, DEVIATIONS #151).
+- **The pop-up has a close cross and no "Not now" button** (owner, 2026-12-05, D199). The cross is a solid winter-blue square with a heavy dark cross. Escape, a click outside and either link also close it.
+- **The photo card (the 7 °C card until D201, the headline since) is the one place with a shadow and a see-through fill** (owner ruling, DEVIATIONS #151).
   Do not copy the treatment to another component without a ruling. No backdrop blur.
 - **Reduced motion removes the pop-up's animations outright** (its own rule), because the global kill zeroes
   durations but not delays and would leave the staggered pieces hidden.
@@ -53,6 +59,7 @@ this folder and the header loses its top bar and the home page its winter dialog
 | D198 | 2026-12-05 | This folder: top bar + winter pop-up, one `top_bar` row (migration `0011`), admin page `/top-bar`, the header's over-hero variant becomes `sticky` | See root `llm.md` §5b | Owner, 2026-12-05 |
 | D200 | 2026-12-05 | The pop-up comes back on every page load (no 7-day memory) and opens after 0.5 s | See root `llm.md` §5b | Owner, 2026-12-05 |
 | D199 | 2026-12-05 | The top bar is a ticker; the pop-up loses Not now, gets a solid blue cross and opens after 1 s; the home hero gains 24px under the header | See root `llm.md` §5b | Owner, 2026-12-05 |
+| D201 | 2026-12-11 | The pop-up carries the winter offer: "Save up to 15% this winter", 10% off all wheels, 15% off complete winter packages, two links; the figures count up | See root `llm.md` §5b | Client, 2026-12-11 |
 
 ## Connects to
 - Depends on: `src/db/` (`top_bar`), `src/lib/` (`cx`, `routes`, `time`), `src/components/ui/` for nothing (the
@@ -67,10 +74,13 @@ this folder and the header loses its top bar and the home page its winter dialog
 - Don't read the bar's data in a client component or add a timer to its cache: both would make the pages that
   carry it dynamic or send `stale-while-revalidate` (D93b).
 - Don't bring back a measuring island for the bar's height: the ticker's height is fixed (`--topbar-h`).
-- Don't make the pop-up's link point at a wheels season: wheels have no season in the catalogue.
+- Don't point the wheels offer at a wheels season: wheels have no season in the catalogue, and the offer is on all wheels.
+- Don't add terms the client did not give (an end date, exclusions, "applied at checkout"): D201.
 - Don't add a close button to the bar without a ruling: it was deliberately left out. Don't make the bar wrap to two lines again: the fixed one-line height is what lets the hero's first-screen rule be exact.
 
 ## Open
 - Nothing built here was run on Vercel or Neon. The migration (`0011_top_bar.sql`) runs on the next Vercel
   build (D101); until a row is saved the storefront shows no bar. Owner.
 - **The pop-up comes back on every full page load, and closing it lasts only for that load** (owner, 2026-12-05, D200). The one thing that keeps it away is `localStorage["pw-winter-popup"] = "off"`, which the site never sets: it is for staff and for the tests. A visitor who reloads many times will see it many times; that is the owner's choice.
+- **What the D201 offer leaves open** (root `llm.md` §7.28): fine print and an end date, whether prices or the
+  quote flow should show the discount, and a page for a complete winter package. Client and owner.
