@@ -29,7 +29,7 @@ this folder and the header loses its top bar and the home page its winter dialog
 - [`components/winter-popup.tsx`](components/winter-popup.tsx) — leaf island, a native `<dialog>`. Mounted
   once by `src/app/(storefront)/layout.tsx`. Styles and motion are the "Winter pop-up" block in `globals.css`.
   Since D201 it carries the client's winter offer: the headline on the photo card, and the two offers
-  (`OFFERS`: 10% off all wheels → `/wheels`, 15% off complete winter packages → `/tires?season=winter`),
+  (`OFFERS`: "10% OFF / On all wheels" → `/wheels`, "15% OFF / On complete winter packages" → `/tires?season=winter`),
   each one link, whose figures count up from 0.
 
 ## Rules
@@ -60,6 +60,7 @@ this folder and the header loses its top bar and the home page its winter dialog
 | D200 | 2026-12-05 | The pop-up comes back on every page load (no 7-day memory) and opens after 0.5 s | See root `llm.md` §5b | Owner, 2026-12-05 |
 | D199 | 2026-12-05 | The top bar is a ticker; the pop-up loses Not now, gets a solid blue cross and opens after 1 s; the home hero gains 24px under the header | See root `llm.md` §5b | Owner, 2026-12-05 |
 | D201 | 2026-12-11 | The pop-up carries the winter offer: "Save up to 15% this winter", 10% off all wheels, 15% off complete winter packages, two links; the figures count up | See root `llm.md` §5b | Client, 2026-12-11 |
+| D202 | 2026-12-11 | Each offer reads "10% OFF" (OFF a step smaller, on the figure's baseline) over "On all wheels" / "On complete winter packages", stacked at every width | Client's correction of D201's wording | See root `llm.md` D202 |
 
 ## Connects to
 - Depends on: `src/db/` (`top_bar`), `src/lib/` (`cx`, `routes`, `time`), `src/components/ui/` for nothing (the

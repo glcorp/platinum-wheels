@@ -70,12 +70,13 @@ winter-blue cross, the translucent card on the photo. What sits in it:
   the dialog's heading. The card rises in, and its aqua top line draws across, as before.
 - **The panel** holds the two offers, one above the other, split by one hairline, the way the client's
   mock-up separates them. Each offer is a single link:
-  - `10%` · `Off all wheels` · `Shop wheels →` (to `/wheels`)
-  - `15%` · `Off complete winter packages` · `Winter tires, wheels, TPMS sensors and lug nuts` ·
+  - `10% OFF` · `On all wheels` · `Shop wheels →` (to `/wheels`)
+  - `15% OFF` · `On complete winter packages` · `Winter tires, wheels, TPMS sensors and lug nuts` ·
     `Winter tires →` (to `/tires?season=winter`)
-- **The percentages are the heroes**: display type in winter aqua, tabular figures, 88px above the offer
-  from 720px and 56px beside it on a phone, where the figure and the offer's first line share a baseline
-  and read as one phrase ("10% off all wheels"). They count up from 0, the second a beat after the first.
+- **The percentages are the heroes**: display type in winter aqua, tabular figures, 88px from 720px and
+  56px on a phone, with `OFF` a step smaller (56px, 36px on a phone) beside the figure on its baseline.
+  The offer (`On all wheels`) sits on the line below at every width (D202). They count up from 0, the
+  second a beat after the first.
 - Hover (from 720px, pointer only): the link's label underlines in aqua and its arrow moves 4px.
 - On a phone the sheet is 506px tall at 390 wide (180px of photo), so it fits 375×667 without scrolling.
 
