@@ -24,8 +24,8 @@ import {
    (`design/reports/top-bar-and-winter-popup.md`, DEVIATIONS #151). The
    message is the client's winter offer (D201, 2026-12-11): the card on the
    photo carries the headline, "Save up to 15% this winter", and the panel
-   beside it the two offers, 10% off all wheels and 15% off complete winter
-   packages, each a link. Fixed: nothing about it is editable in the admin
+   beside it the two offers, "10% OFF / On all wheels" and "15% OFF / On
+   complete winter packages", each a link (D202). Fixed: nothing about it is editable in the admin
    (owner's ruling).
 
    When it shows: November 1 to March 31 (Eastern time), on `/`, `/tires`,
@@ -51,7 +51,7 @@ import {
 
 type Offer = {
   percent: number;
-  /** Set beside the figure, on its baseline: "10%  off all wheels". */
+  /** Set under the "10% OFF" line, the client's wording: "On all wheels". */
   title: string;
   /** What the offer covers, when the title alone does not say it. */
   detail?: string;
@@ -62,10 +62,10 @@ type Offer = {
 
 /** The client's two offers, his facts exactly (WhatsApp, 2026-12-11). */
 const OFFERS: readonly Offer[] = [
-  { percent: 10, title: "Off all wheels", href: ROUTES.wheels, cta: "Shop wheels" },
+  { percent: 10, title: "On all wheels", href: ROUTES.wheels, cta: "Shop wheels" },
   {
     percent: 15,
-    title: "Off complete winter packages",
+    title: "On complete winter packages",
     detail: "Winter tires, wheels, TPMS sensors and lug nuts",
     href: ROUTES.winter,
     cta: "Winter tires",
@@ -190,16 +190,18 @@ export function WinterPopup() {
             key={offer.href}
             href={offer.href}
             onClick={close}
-            className="wpop-offer group flex items-baseline gap-4 py-4 sm:flex-col sm:items-start sm:gap-2.5 sm:py-6"
+            className="wpop-offer group flex flex-col items-start gap-1.5 py-4 sm:gap-2.5 sm:py-6"
           >
             <span className="sr-only">
-              {offer.percent}% {offer.title.toLowerCase()}.{offer.detail ? ` ${offer.detail}.` : ""} {offer.cta}
+              {offer.percent}% off {offer.title.toLowerCase()}.{offer.detail ? ` ${offer.detail}.` : ""} {offer.cta}
             </span>
-            <span
-              aria-hidden="true"
-              className="wpop-figure display text-winter text-display-56 w-23 shrink-0 tabular-nums sm:w-auto sm:text-display-88"
-            >
-              {elapsed === COUNT_DONE ? offer.percent : countedPercent(offer.percent, index, elapsed)}%
+            {/* "10% OFF" on one line, OFF a step smaller and on the figure's
+                baseline (client, 2026-12-11). */}
+            <span aria-hidden="true" className="display text-winter flex items-baseline gap-2 sm:gap-3">
+              <span className="wpop-figure text-display-56 tabular-nums sm:text-display-88">
+                {elapsed === COUNT_DONE ? offer.percent : countedPercent(offer.percent, index, elapsed)}%
+              </span>
+              <span className="text-display-36 sm:text-display-56">Off</span>
             </span>
             <span aria-hidden="true" className="flex min-w-0 flex-col items-start gap-1.5 sm:gap-2">
               <span className="display text-ink text-display-24 sm:text-display-28">{offer.title}</span>

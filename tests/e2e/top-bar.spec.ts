@@ -147,8 +147,8 @@ test.describe("winter pop-up", () => {
     // The client's offer (D201): one headline, two offers, each its own link.
     await expect(dialog.getByRole("heading", { name: "Save up to 15% this winter" })).toBeVisible();
     await expect(dialog.getByRole("link")).toHaveCount(2);
-    await expect(dialog.getByRole("link", { name: /^10% off all wheels/ })).toHaveAttribute("href", "/wheels");
-    const packages = dialog.getByRole("link", { name: /^15% off complete winter packages/ });
+    await expect(dialog.getByRole("link", { name: /^10% off on all wheels/ })).toHaveAttribute("href", "/wheels");
+    const packages = dialog.getByRole("link", { name: /^15% off on complete winter packages/ });
     await expect(packages).toHaveAttribute("href", "/tires?season=winter");
     await expect(packages).toContainText("Winter tires, wheels, TPMS sensors and lug nuts");
     // The figures count up from 0 and land on the client's numbers.
@@ -221,7 +221,7 @@ test.describe("winter pop-up", () => {
     await expect(dialog).toBeVisible();
     // Real time again for the navigation: the router's transition timers are faked otherwise.
     await page.clock.resume();
-    await dialog.getByRole("link", { name: /^15% off complete winter packages/ }).click();
+    await dialog.getByRole("link", { name: /^15% off on complete winter packages/ }).click();
     await expect(page).toHaveURL(/\/tires\?season=winter/);
     await expect(page.locator("dialog.wpop[open]")).toHaveCount(0);
   });
@@ -231,7 +231,7 @@ test.describe("winter pop-up", () => {
     const dialog = page.locator("dialog.wpop");
     await expect(dialog).toBeVisible();
     await page.clock.resume();
-    await dialog.getByRole("link", { name: /^10% off all wheels/ }).click();
+    await dialog.getByRole("link", { name: /^10% off on all wheels/ }).click();
     await expect(page).toHaveURL(/\/wheels$/);
     await expect(page.locator("dialog.wpop[open]")).toHaveCount(0);
   });
