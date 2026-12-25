@@ -14,8 +14,10 @@ dump file or row counts file. Everything secret stays in `~/pw-rotate/` and `~/.
 | Thing | Value |
 |---|---|
 | Live site | `platinumwheels.ca` (`www` redirects to it), `admin.platinumwheels.ca`, `pay.platinumwheels.ca`. It is the shop's real site |
-| Vercel | project `platinum-wheels`, team `platninumwheels` (spelled that way), Hobby plan, functions in `iad1` |
-| Database | Neon, Postgres 18, about 40,000 products. AWS US East 1 (N. Virginia), next to the functions |
+| Vercel | project `platinum-wheels`, Hobby plan, functions in `iad1`. **It moved to another team on 2026-12-05**, so older docs that say team `platninumwheels` are out of date. `vercel project ls` on the owner's Mac shows it; the right project is the one whose Production URL is `platinumwheels.ca` |
+| Second Vercel project | `platinum-wheels-7xsv`, same team and same repo, no custom domain and no variables. Not the live site. Never point the database or a domain at it |
+| Database | Neon, Postgres 18, about 40,000 products, about 91 MB. Its own Neon account since 2026-12-05 (`console.neon.tech`, not Vercel Storage), region AWS US East 2 (Ohio), 0.25 to 2 CU |
+| How Vercel gets the address | `DATABASE_URL` and `DATABASE_URL_UNPOOLED`, **typed in by hand**, Production and Preview. So §3 step 5 is **option B** |
 | The app reads | `DATABASE_URL` (pooled, host contains `-pooler`) |
 | The build migrates with | `DATABASE_URL_UNPOOLED` (direct). `npm run build` runs `scripts/db-migrate.mjs` first and fails without it |
 | Laptop scripts read | `IMPORT_DATABASE_URL` (direct) in `~/.pw-prod-db.env` |
@@ -29,23 +31,27 @@ dump file or row counts file. Everything secret stays in `~/pw-rotate/` and `~/.
 | Database errors with code `53000`, "exceeded the quota" | Neon: 100 CU-hours a month | §3 |
 | Neon `HTTP 402`, compute suspended | Neon: 5 GB network transfer a month | §3 |
 | Writes fail, storage at 1 GB | Neon: 1 GB storage. A copy will be just as full: find what grew first | Tell the owner |
-| Whole site answers `503 DEPLOYMENT_PAUSED` | Vercel: 4 h Active CPU, 360 GB-hrs memory, 1M invocations or 10 GB origin transfer in 30 days | §4 |
+| Whole site answers `503 DEPLOYMENT_PAUSED` | Vercel: 4 h Active CPU, 360 GB-hrs memory, 1M invocations, 10 GB origin transfer or 200K ISR writes in 30 days | §4 |
 
-Usage is on Vercel → Storage → the database → Usage (Neon) and Vercel → Usage (Vercel).
+Usage is on the Neon project's Overview page, right-hand column (Neon) and the Vercel team's Overview page (Vercel).
 
 ### Two things that save work
 
 1. **Neon's limits are per project, not per account.** A new database in the *same* account starts with a full
    100 CU-hours and 5 GB. A second Neon account is not needed.
-2. **It fills in about 17 days because the database never sleeps.** The smallest compute is 0.25 CU, so
-   100 CU-hours is 400 hours, or 16.7 days non-stop. Neon sleeps after 5 idle minutes, but
-   `src/proxy.ts` makes one uncached read (`productPageExists`) for every product page view, crawlers included.
+2. **It fills in 17 to 21 days because the database is awake most of the time.** The smallest compute is
+   0.25 CU, so 100 CU-hours is 400 hours, or 16.7 days non-stop. Neon sleeps after 5 idle minutes. In December it
+   used 95.7 CU-hours in 20.4 days, which means awake for up to 78% of the time. `src/proxy.ts` makes one uncached
+   read (`productPageExists`) for every product page view, crawlers included, and each one can wake it.
    Rotating does not fix that. See §6.
 
 ## 2. Before you start
 
-- **Rotate early: at about 80 CU-hours or 4 GB, around day 13.** A database that is already locked cannot be
-  read, so it cannot be copied until it is unlocked (§3, step 1).
+- **Rotate early: at about 80 CU-hours or 4 GB, between day 13 and day 17.** A database that is already locked
+  cannot be read, so it cannot be copied until it is unlocked (§3, step 1).
+- **Look at Vercel's usage first.** Rotating Neon ends in a redeploy, and every deploy starts with empty caches, so
+  the next crawl renders and stores the pages again. That costs Active CPU and ISR writes. If either is above about
+  80%, tell the owner before you redeploy: fixing Neon could be what pauses Vercel (§4).
 - Check with the owner that nobody is mid-edit. **From the dump until the new deployment is live, staff must not
   save products, edit the top bar or create payment links.** Those writes would be lost. Shoppers are not
   affected: quotes go by email, not to the database.
@@ -63,25 +69,24 @@ About 20 minutes. The live site keeps using the old database until step 5, so no
 ### Step 1. Can the old database still be read?
 
 Skip this if the site's product pages work. If it is locked, give the owner these two choices:
-- **Unlock it for a few minutes (recommended).** Vercel → Storage → the database → Settings → Change
-  Configuration → Launch plan. It bills by use (about $0.11 per CU-hour, no monthly minimum), so a copy costs
-  cents. It needs a card, and the plan applies to every database in that Neon installation. Go back to Free
+- **Unlock it for a few minutes (recommended).** Neon console → **Upgrade** → Launch
+  plan. It bills by use (about $0.11 per CU-hour, no monthly minimum), so a copy costs
+  cents. It needs a card, and the plan applies to every project in that Neon organization. Go back to Free
   after step 7. The owner clicks this, not you.
 - **Wait** for the monthly reset. The catalogue stays down until then.
 
 ### Step 2. Create the new database (owner)
 
-Vercel → Storage → Create Database → Neon:
-- Region **Washington, D.C. / US East (iad1)**. Plan **Free**.
-- **Auth off, Realtime off.** The app has its own sign-in.
-- Credential type **password**, not OIDC tokens. The build's migration step cannot use OIDC.
+Neon console → the organization's **Projects** page → **New project**, in the account that is already in use:
+- Region **AWS US East 1 (N. Virginia)**, next to the Vercel functions. Postgres **18**. Plan stays **Free**.
+- **Better Auth off.** The app has its own sign-in.
 - Name it with the date, for example `platinum-wheels-2027-01`.
-- At "Connect a Project", press **Skip**. Connecting now would switch the site to an empty database at the next deploy.
 
-Then **Open in Neon → Connect**, turn **Connection pooling off**, and keep that direct string ready to paste.
+Then **Connect**, turn **Connection pooling off**, and keep that direct string ready to paste. Creating it changes
+nothing on the live site.
 
-*Using a separate Neon account instead:* create the project at `console.neon.tech` with the same region and
-Postgres 18. Everything below is the same except step 5, where you use option B.
+*If the database is ever back inside Vercel Storage:* create it there instead (Storage → Create Database → Neon,
+region iad1, credential type password and not OIDC), press **Skip** at "Connect a Project", and use option A in step 5.
 
 ### Step 3. Copy
 
@@ -119,8 +124,8 @@ database never ran, the build applies it. Both are fine.
 
 ### Step 5. Point Vercel at the new database
 
-First find out how the current one is connected: Vercel → Storage. If a database there lists `platinum-wheels`
-under Projects, use A. If not, the variables were typed in by hand: use B.
+Since 2026-12-05 the variables are typed in by hand: **use B**. To check, open Vercel → Storage: only if a database
+there lists `platinum-wheels` under Projects is it A.
 
 **A. Connected through Vercel Storage (owner clicks, in this order):**
 1. Old database → Projects → ⋮ → **Remove Project Connection**. This deletes the variables, not the data. The
@@ -129,7 +134,7 @@ under Projects, use A. If not, the variables were typed in by hand: use B.
    (a name would prefix the variables and the app would not find them), Sensitive on.
 3. Settings → Environment Variables: `DATABASE_URL` and `DATABASE_URL_UNPOOLED` both exist and are new.
 
-**B. Typed in by hand (or a separate Neon account):** the owner edits both under Settings → Environment
+**B. Typed in by hand (the current setup):** the owner edits both under Settings → Environment
 Variables, for Production and Preview. `DATABASE_URL` gets the **pooled** string (pooling on, host contains
 `-pooler`); `DATABASE_URL_UNPOOLED` gets the **direct** one. If other `POSTGRES_*`, `PG*` or `NEON_*` variables
 exist, nothing in this repo reads them; remove them so no old password is left behind.
@@ -164,8 +169,8 @@ old string. After the old database is deleted, **never** roll back to a deployme
 
 ### Step 7. Clean up
 
-1. Keep the old database for 7 days, disconnected, then the owner deletes it (Vercel → Storage → the database →
-   Settings → Delete Database). **Never uninstall the Neon integration: that deletes every database in it.**
+1. Keep the old database for 7 days, disconnected, then the owner deletes it (Neon console → the old project → Settings →
+   Delete). Check the name and creation date first: both projects are in the same list.
 2. If step 1 switched the plan to Launch, the owner puts it back to Free.
 3. Delete the local copies, which hold customer and payment data, and the old connection string:
    `bash ~/pw-rotate/pw-rotate.sh clean`
@@ -186,7 +191,7 @@ The steps are the same for any destination:
 
 1. **Run §3 steps 2 and 3 first**, so there is a verified copy of the database. Neon's docs say a connected
    database moves with the project; Vercel's say integrations must be added again. Do not rely on either.
-2. The person moving it must be **Owner** of `platninumwheels` and a member of the destination team.
+2. The person moving it must be **Owner** of the current team and a member of the destination team.
 3. Write down the **names** of all environment variables (Settings → Environment Variables).
 4. Project → Settings → General → **Transfer Project** → choose the team. No downtime. Domains and environment
    variables go along; usage starts from zero. Logs do not move.
@@ -199,7 +204,7 @@ The steps are the same for any destination:
    - Settings → Git is connected to this repo. **Linking a GitHub login to a second Vercel account removes it from
      the first**, and Hobby expects commits from the team's owner, so test that a push deploys;
    - Firewall rules, if any, and `STOREFRONT_URL` if the `vercel.app` address changed.
-6. Redeploy, then run §3 step 6. Update the team name in §1.
+6. Redeploy, then run §3 step 6. Update §1 if anything there changed.
 
 ## 5. The script
 
@@ -307,7 +312,7 @@ esac
 
 ## 6. How to stop rotating
 
-Mention this to the owner each time, in one line. Either one ends the 17-day cycle:
+Mention this to the owner each time, in one line. Either one ends the cycle for Neon (Vercel's limits are separate, §4):
 
 - **Let the database sleep.** Stop `src/proxy.ts` reading the database on every product page view, for example by
   checking the slug against a cached list. Then watch the CU-hours for a few days. Free, but it is a code change
@@ -323,18 +328,65 @@ Newest first. Dates, figures and reasons only: no account names, no addresses.
 
 | Date | What | Why | Notes |
 |---|---|---|---|
+| 2026-12-05 | Neon, new project in another account; Vercel, project moved to another Hobby team | Not recorded; both were over their October limits | Read off the dashboards on 2026-12-26, not logged at the time. Variables typed in by hand |
 | 2026-10-21 | Neon, new project | 100 CU-hours used up, every catalogue page down | Prepared as a copy of the six catalogue tables, without payment data. The dump was taken; the switch itself was not recorded |
 
 ### Usage
 
-Fill this in from the two Usage pages just before each rotation, so the trend shows. Free limits are in the header.
+Fill this in from the two Overview pages just before each rotation, so the trend shows. Free limits are in the header.
 
-| Read on | Days covered | Neon compute (100 CU-h) | Neon transfer (5 GB) | Vercel Active CPU (4 h) | Vercel memory (360 GB-h) |
-|---|---|---|---|---|---|
-| 2026-10-21 to 26 | not recorded | 100, used up (21st) | 5, used up (26th) | 9 | 455 |
+| Read on | Days covered | Neon compute (100 CU-h) | Neon transfer (5 GB) | Vercel Active CPU (4 h) | Vercel memory (360 GB-h) | Vercel ISR writes (200K) |
+|---|---|---|---|---|---|---|
+| 2026-12-26 | 20 (since 5 Dec) | 95.7 | 1.27 | 3 h 22 m | 178.7 | **260K, over** |
+| 2026-10-21 to 26 | not recorded | **100, used up (21st)** | **5, used up (26th)** | **9 h, over** | **455, over** | not recorded |
 
-October's figures come from PR #70, after crawlers were let in on 2026-10-20. That PR (live 2026-12-05) caches
-product pages and listings, so later months should be lower for the same traffic.
+Also in December: 101K function invocations of 1M, 3.2 GB origin transfer of 10 GB, 92K CDN requests of 1M,
+91 MB of database storage.
+
+**Share of the free limit used, October against December (%).** 100 is the limit.
+
+```mermaid
+xychart-beta horizontal
+  title "Percent of the free limit used"
+  x-axis ["Neon compute, Oct", "Neon compute, Dec", "Neon transfer, Oct", "Neon transfer, Dec", "Active CPU, Oct", "Active CPU, Dec", "Memory, Oct", "Memory, Dec", "ISR writes, Dec"]
+  y-axis "%" 0 --> 240
+  bar [100, 96, 100, 25, 225, 84, 126, 50, 130]
+```
+
+**Function invocations per day, 5 to 25 December (thousands).**
+
+```mermaid
+xychart-beta
+  title "Function invocations per day, December 2026 (thousands)"
+  x-axis [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+  y-axis "thousands" 0 --> 30
+  bar [5.5, 1.3, 1.2, 3.4, 1.4, 0.8, 2.2, 2.1, 1.4, 2.5, 1.1, 2.2, 1.2, 1.3, 2.1, 1.3, 4.0, 13.0, 18.3, 28.7, 6.0]
+```
+
+**ISR writes per day, 5 to 25 December (thousands).**
+
+```mermaid
+xychart-beta
+  title "ISR writes per day, December 2026 (thousands)"
+  x-axis [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+  y-axis "thousands" 0 --> 90
+  bar [5.1, 3.8, 3.8, 4.1, 1.3, 0.9, 1.9, 2.8, 2.2, 3.2, 3.2, 4.1, 3.5, 3.8, 3.5, 3.8, 12.0, 41.1, 49.9, 88.8, 17.1]
+```
+
+The daily values were measured off Vercel's charts, so they are close, not exact; the totals are Vercel's own.
+The 25th was still being counted.
+
+What the numbers say:
+- **PR #70 helped.** It went live on 2026-12-05 and keeps product pages and listings between visits. Transfer, CPU
+  and memory are all well below October. The two months cover different lengths of time, so treat it as a direction.
+- **Neon compute did not improve.** It is still what runs out first, because it counts hours awake, not work done.
+- **ISR writes are the new limit.** Keeping a page costs a write (one unit per 8 KB), so PR #70 moved some of the
+  cost there.
+- **22 to 24 December made most of it:** about 60% of the invocations and 69% of the ISR writes since the 5th.
+  No deploy happened then. Crawlers are the likely cause, not confirmed: check Vercel → Observability or Firewall
+  for the user agents.
+
+October's figures come from PR #70, after crawlers were let in on 2026-10-20.
 
 Limits and prices were read from the Neon and Vercel docs on 2026-12-26. Check them again if something does not
 match: [Neon plans](https://neon.com/docs/introduction/plans) ·
