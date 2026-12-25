@@ -6,6 +6,8 @@ Next.js 16.4 canary · React 19.3 · TypeScript strict · Tailwind v4.
 **Start here: [`llm.md`](llm.md).** It is the project library — purpose, rules, decisions and
 connections for every folder. Each folder has its own `llm.md`. Read them before editing.
 
+**Asked to rotate Neon or Vercel, or a quota ran out?** Follow [`docs/rotate-neon-vercel.md`](docs/rotate-neon-vercel.md).
+
 ```bash
 npm run check    # tsc + eslint — must be clean
 npm run dev      # app on :3000
