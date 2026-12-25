@@ -24,6 +24,8 @@ question; the design alone cannot, because it never speaks to implementation.
 - [`catalogue-csv.md`](catalogue-csv.md) — the suggested layout of the catalogue file the import
   reads: one row per product, the columns per category, and what the import does with a bad row
   (D113). A suggestion for whoever prepares the data, not authority level 1.
+- [`rotate-neon-vercel.md`](rotate-neon-vercel.md) — the runbook for "rotate Neon / Vercel": what to do when a free
+  plan fills up, the tested copy script, the switch, the checks, and the log of past rotations and usage.
 - [`payments.md`](payments.md) — the payments design and runbook: Stripe Checkout (D191), our own link + hosted
   payment page, data model and state machines, the webhook, env vars, sandbox checks, cutover and the go-live gate.
 

@@ -414,7 +414,7 @@ assets and are covered by their parent.
 | [`design/assets/`](design/assets/llm.md) | Seven artboard HTML files + source PNGs; the parity baseline |
 | [`design/inventory/`](design/inventory/llm.md) | Measured values per page; every report number traces here |
 | [`design/reports/`](design/reports/llm.md) | Parity reports and the measurement protocol; `qa.md` is the D91b QA report and test matrix |
-| [`docs/`](docs/llm.md) | `decisions.md`, the authority-level-1 HLD; `payments.md`; `catalogue-csv.md`, the suggested catalogue file layout (D113) |
+| [`docs/`](docs/llm.md) | `decisions.md`, the authority-level-1 HLD; `payments.md`; `catalogue-csv.md`, the suggested catalogue file layout (D113); **`rotate-neon-vercel.md`, the runbook to follow when asked to "rotate" Neon or Vercel, or when a free plan's quota is hit** |
 | [`public/`](public/llm.md) | Static assets served at `/` |
 | [`public/images/`](public/images/llm.md) | Optimised webp output of `scripts/prepare-assets.mjs` |
 | [`scripts/`](scripts/llm.md) | Asset pipeline, parity probe, migrations, the vehicle-list fetch, the catalogue import (D113) and the CSV builder from the merged vendor workbooks (D125) |
