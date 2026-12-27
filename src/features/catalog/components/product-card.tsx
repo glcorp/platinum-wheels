@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { ViewTransition } from "react";
 
 import { Badge, type BadgeProps } from "@/components/ui/badge";
@@ -407,19 +407,18 @@ export function ProductCard({
             card's list-identity VT in `results-grid.tsx` animates the whole
             card instead — the skill's "composing shared elements with list
             identity" pattern. The morph only forms if the PDP renders in the
-            same commit as the navigation, with the PDP payload already in
-            hand (the storefront has had no `loading.tsx` fallback since
-            D91b) — hence `prefetch={true}` on both PDP
-            links (`vercel-react-view-transitions` nextjs.md "When Content
-            Must Be Ready"). `nav-forward` types the page slide. Press is
+            same commit as the navigation, with the PDP payload in hand (the
+            storefront has had no `loading.tsx` fallback since D91b). Both
+            PDP links are an `IntentLink`, which loads the whole page once a
+            pointer rests on the card or a finger lands on it (D203; until
+            then every card on screen loaded its page). `nav-forward` types the page slide. Press is
             `active:opacity-70`, the text-link/photo half of the D92b press
             vocabulary. */}
-        <Link
+        <IntentLink
           href={href}
           tabIndex={-1}
           aria-hidden="true"
           transitionTypes={["nav-forward", "product-open"]}
-          prefetch={true}
           /* `absolute inset-0` (was in-flow `h-full w-full`) since D91b:
              the box's padding now carries the overlay insets, and the photo
              must still fill the whole square. Same box, same hit area. */
@@ -440,7 +439,7 @@ export function ProductCard({
           ) : (
             photo
           )}
-        </Link>
+        </IntentLink>
 
         <div
           aria-hidden="true"
@@ -519,7 +518,7 @@ export function ProductCard({
 
               This is the card's one path to the product. The whole card is NOT
               an anchor: wrapping it would nest the CTA link inside it. */}
-          <Link
+          <IntentLink
             href={href}
             /* `tap-extend` lifts the touch target to 46px without adding
                padding or height, so every measured property still matches the
@@ -528,11 +527,10 @@ export function ProductCard({
                24px AA minimum. The artboards draw every href as "#", so no
                drawn geometry is affected.
                D92b: typed (`nav-forward` for the slide, `product-open` for
-               the morph) and fully prefetched like the photo link above, so
+               the morph) and loaded on intent like the photo link above, so
                both routes into the PDP slide the page and form the morph;
                `active:opacity-70` is the text-link press. */
             transitionTypes={["nav-forward", "product-open"]}
-            prefetch={true}
             /* D133: the element `Load more` focuses on the first card it
                adds (`load-more-landing.tsx`). */
             data-card-link=""
@@ -542,7 +540,7 @@ export function ProductCard({
             {/* WDG-2.4.4: the same model in two sizes must not read as two
                 identical links. Pixels unchanged (`sr-only`). */}
             <span className="sr-only">{` ${size}`}</span>
-          </Link>
+          </IntentLink>
         </div>
 
         {/* `display:flex;align-items:center;gap:8px;flex-wrap:wrap` —

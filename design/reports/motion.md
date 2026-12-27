@@ -117,10 +117,10 @@ Headless Chromium, `reducedMotion: 'reduce'`, production build:
    with the same slug would otherwise pair and fly. The page still slides.
 3. **`Request a quote` on a card does not morph.** Its href ends in `#quote`; typed transitions plus a
    fragment jump, so it stays untyped and crossfades.
-4. **The morph and the travelling indicator need a full prefetch.** Card links, the three nav links, the
-   tiles and the results crumb are `prefetch={true}`; without it the destination could render
-   late and no pair can form (it suspended into `loading.tsx` until D91b removed that file). Cost: every visible card fully prefetches its PDP in
-   production (10 payloads measured on `/results` at 1440 before any click).
+4. **The morph and the travelling indicator need the whole destination in hand.** Since D203 the links load
+   it on intent (`IntentLink`) and not on sight. Measured 2026-12-27 on a production build, 18 runs, mouse and
+   touch, 0 to 400 ms added per request: the card-to-product morph formed every time. The page arrives later
+   than when every card was loaded ahead (about 0.25 to 0.6 s after a tap at 150 ms of network delay).
 5. **The nav hover rule was verified by its compiled rule and rest state, not by a live hover** (see "How
    this was measured").
 6. **D67's "the sheet's exit snaps" does not reproduce** in Chromium 152, seeked on all four close paths

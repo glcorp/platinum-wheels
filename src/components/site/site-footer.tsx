@@ -4,7 +4,7 @@
    --------------------------------------------------------------------------- */
 
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { PRICES_VISIBLE, SITE } from "@/lib/site";
 import { ROUTES } from "@/lib/routes";
 import { shopYear } from "@/lib/time";
@@ -95,7 +95,7 @@ export function SiteFooter() {
                 {column.heading}
               </span>
               {column.links.map((link) => (
-                <Link
+                <IntentLink
                   key={link.label}
                   href={link.href}
                   /* text-15 leading-normal text-ink-muted py-1 hover:text-ink —
@@ -111,7 +111,7 @@ export function SiteFooter() {
                   className="tap-extend text-15 leading-normal text-ink-muted hover:text-ink py-1 break-words active:opacity-70"
                 >
                   {link.label}
-                </Link>
+                </IntentLink>
               ))}
             </div>
           ))}

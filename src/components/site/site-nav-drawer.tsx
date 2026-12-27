@@ -11,7 +11,7 @@
    trigger on close automatically.
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import type { NavItemId } from "@/components/site/site-nav-links";
@@ -228,7 +228,7 @@ export function SiteNavDrawer({
               const isActive = switchTo ? switchTo === finderCategory : link.active;
               return (
                 <li key={link.href}>
-                  <Link
+                  <IntentLink
                     href={link.href}
                     data-finder-switch={switchTo ?? undefined}
                     onClick={() => setOpen(false)}
@@ -242,7 +242,7 @@ export function SiteNavDrawer({
                     }
                   >
                     {link.label}
-                  </Link>
+                  </IntentLink>
                 </li>
               );
             })}

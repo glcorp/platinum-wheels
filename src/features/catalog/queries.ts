@@ -78,7 +78,7 @@ import {
   type Executor,
   type ProductJoinRow,
 } from "./rows";
-import { CATALOGUE_CACHE, catalogueCacheKey } from "./cache-tag";
+import { catalogueCache, catalogueCacheKey, listTag } from "./cache-tag";
 import { listedStatus } from "./listing-status";
 import { listingFacts } from "./siblings";
 import { normalizeBoltPattern, normalizeThreadSize } from "./size";
@@ -1356,17 +1356,16 @@ async function readCategoryBase(
   return { brands, extraValues, price, tire, wheel };
 }
 
-const readCategoryBaseCached = unstable_cache(
-  readCategoryBase,
-  catalogueCacheKey("catalogue-category-base"),
-  CATALOGUE_CACHE,
-);
-
-/** The category's URL-independent facts (see above). Cached. */
+/** The category's URL-independent facts (see above). Kept until something in
+ *  that category changes (D203). */
 export function getCategoryBase(
   category: ProductCategory,
 ): Promise<CategoryBase> {
-  return readCategoryBaseCached(category);
+  return unstable_cache(
+    () => readCategoryBase(category),
+    [...catalogueCacheKey("catalogue-category-base"), category],
+    catalogueCache(listTag(category)),
+  )();
 }
 
 /** Every distinct value of each tire size part, ascending. */
@@ -1736,8 +1735,8 @@ export async function getProductBySlug(
  *
  * Not kept between requests (D194): proxy runs outside a page render, where
  * Next has no data cache (on the e2e fixture the read still ran on every
- * request with `unstable_cache` around it). It stays the one read a kept
- * product page still costs: an index lookup returning one id.
+ * request with `unstable_cache` around it). Since D203 proxy asks it only
+ * about a slug missing from the build's own list (`known-slugs.ts`).
  */
 export async function productPageExists(slug: string): Promise<boolean> {
   if (slug.length > SLUG_MAX_LENGTH || !SLUG.test(slug)) return false;

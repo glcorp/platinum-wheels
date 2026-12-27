@@ -32,7 +32,7 @@
    --------------------------------------------------------------------------- */
 
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { Button } from "@/components/ui/button";
 import { CartLink } from "@/components/site/cart-link";
 import { TopBar } from "@/features/banner/components/top-bar";
@@ -152,7 +152,7 @@ export function SiteHeader({
             wordmark (D7). `nav-back` (D92b): home is the top of the
             hierarchy, so leaving for it slides the page the way a breadcrumb
             does. `active:opacity-70` is the text-link press (D92b). */}
-        <Link
+        <IntentLink
           href={ROUTES.home}
           transitionTypes={["nav-back"]}
           className="flex items-center gap-2.5 active:opacity-70"
@@ -166,7 +166,7 @@ export function SiteHeader({
             priority
             className="h-13 w-auto sm:h-16"
           />
-        </Link>
+        </IntentLink>
 
         {/* Desktop link row — gap-10 (40px, home-desktop.html:100), hidden
             below md: (1100px), tablet band collapses it to the hamburger

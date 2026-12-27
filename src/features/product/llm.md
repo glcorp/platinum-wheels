@@ -32,13 +32,12 @@ Action, its emails and its two authored states moved there.
   unbranded accessory loses its `Brand` row. `fullName` is `productName()` (`src/lib/product-name.ts`),
   so it is the bare name when there is no brand. The vehicle is accepted only via `isFinderVehicle` (D91b).
 - `components/product-page.tsx` (**D194**) — the page itself: `productMetadata(slug)` and `ProductPage({
-  slug, query })`, moved out of the route so two routes draw it, `/products/[slug]` (a URL with a query
+  slug, query, kept })`, moved out of the route so two routes draw it, `/products/[slug]` (a URL with a query
   string, per request) and `/product-cache/[slug]` (the bare URL, kept; `src/proxy.ts` rewrites to it).
-- `load.ts` — server only (D108b). **Since D194** every read is kept between requests per slug under
-  `CATALOGUE_TAG` (`unstable_cache`, `catalogueCacheKey`), so a repeat visit costs no database read; the
-  two rows are kept only without a car (a carried car is a per-request URL crawlers are kept off); the
-  product is closed over rather than read inside a kept read, because a nested `unstable_cache` skips its
-  own cache; `updatedAt` is revived to a `Date` after the cache's JSON. `loadProduct(slug)` in React `cache()`, and `loadProductRows(detail,
+- `load.ts` — server only (D108b). **Since D203** none of its reads is kept on its own: the bare page is
+  kept whole, so keeping its reads too stored every product twice, and a URL with a car or `?qty=` reads the
+  catalogue per request. `keepUntilChanged(slug, detail, shown)` ties a page being kept to every product on
+  it, so saving one of them expires it. `loadProduct(slug)` in React `cache()`, and `loadProductRows(detail,
   vehicle)`: since **D171** the page's checked vehicle (`view.ts` `parseVehicle`, now exported) is read
   through the finder's `findFitment` + `tireFit` / `wheelFit`, and `Other sizes` lists only the sizes
   that fit it (the results pages' best list); no car, or no data for it, is the nearest sizes as before.
@@ -114,7 +113,7 @@ Action, its emails and its two authored states moved there.
   with `share="morph"`: the photo (or tile), the card-size underlay that gives the arriving snapshot a
   picture from its first frame, and the vignette, so nothing changes when the morph ends. Keep the
   underlay and keep it inside the named box: without it the morph lands on an empty box (D144). The breadcrumb's `Tires` crumb carries `["nav-back", "product-back"]` and
-  `prefetch={true}`; `Home` carries `["nav-back"]`. `SimilarProducts` renders `morph={false}`. Cells press
+  is an `IntentLink` (D203); `Home` carries `["nav-back"]`. `SimilarProducts` renders `morph={false}`. Cells press
   (`active:translate-y-px`). The `Custom` field and the `Added` label arrive with `enter-rise`.
 
 ## Decisions

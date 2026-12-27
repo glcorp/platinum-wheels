@@ -44,6 +44,7 @@ import {
   wheelSpecs,
 } from "@/db/schema";
 
+import { TOUCHED_MAX, type TouchedProduct } from "./cache-tag";
 import type {
   AdminListInput,
   AdminProduct,
@@ -56,6 +57,7 @@ import type {
   ProductStatus,
   WriteProductResult,
 } from "./catalog-types";
+import { LISTED_STATUSES, listedStatus } from "./listing-status";
 import {
   loadImages,
   PRODUCT_SELECTION,
@@ -420,6 +422,30 @@ async function sourceTakenAfterRace(
   return taken ? sourceTaken(taken) : null;
 }
 
+/** What `TouchedProduct` is made from. */
+const TOUCHED_COLUMNS = {
+  slug: products.slug,
+  category: products.category,
+  brand: products.brand,
+  model: products.model,
+  status: products.status,
+};
+
+function isListed(status: ProductStatus): boolean {
+  return (LISTED_STATUSES as readonly string[]).includes(status);
+}
+
+function touchedProduct(row: {
+  slug: string;
+  category: ProductCategory;
+  brand: string | null;
+  model: string | null;
+  status: ProductStatus;
+}): TouchedProduct {
+  const { slug, category, brand, model, status } = row;
+  return { slug, category, brand, model, listed: isListed(status) };
+}
+
 /**
  * Creates the product, its spec row and its sources together, or none of
  * them. The slug is built from brand, model and size here and is never
@@ -462,7 +488,13 @@ export async function createProduct(
 
         await writeSpecs(tx, created.id, input);
         await replaceSources(tx, created.id, input.sources);
-        return { ok: true, id: created.id, slug };
+        const status = input.status ?? "hidden";
+        return {
+          ok: true,
+          id: created.id,
+          slug,
+          touched: [touchedProduct({ ...input, slug, status })],
+        };
       });
     } catch (error) {
       const constraint = uniqueViolation(error);
@@ -562,7 +594,7 @@ export async function updateProduct(
   try {
     return await getDb().transaction(async (tx) => {
       const [existing] = await tx
-        .select({ category: products.category, slug: products.slug })
+        .select(TOUCHED_COLUMNS)
         .from(products)
         .where(eq(products.id, id))
         .for("update");
@@ -590,7 +622,20 @@ export async function updateProduct(
         .where(eq(products.id, id));
       await writeSpecs(tx, id, input);
       await replaceSources(tx, id, input.sources);
-      return { ok: true, id, slug: existing.slug };
+      return {
+        ok: true,
+        id,
+        slug: existing.slug,
+        touched: [
+          touchedProduct(existing),
+          touchedProduct({
+            ...existing,
+            brand: input.brand,
+            model: input.model,
+            status: input.status ?? existing.status,
+          }),
+        ],
+      };
     });
   } catch (error) {
     if (uniqueViolation(error) === "product_sources_vendor_sku_key") {
@@ -601,21 +646,69 @@ export async function updateProduct(
   }
 }
 
-/** `false` when there is no such product. */
+/** What a status change did, for the caller's message and for the kept pages
+ *  it expires (`admin/catalogue-expiry.ts`, D203). */
+export interface StatusChange {
+  /** Products whose status actually moved. */
+  changed: number;
+  /** Those that appeared on or left the storefront, each as listed. Between
+   *  `published` and `discontinued` a shopper sees no difference (D164), so
+   *  such a move is not in here. `"many"` past `TOUCHED_MAX`. */
+  shownOrHidden: TouchedProduct[] | "many";
+}
+
+/** Sets the status on every product `where` matches that does not have it. */
+async function moveStatus(
+  where: SQL | undefined,
+  status: ProductStatus,
+): Promise<StatusChange> {
+  return getDb().transaction(async (tx) => {
+    // Read before the write, while the old status is still there. Capped: a
+    // wide change can cross tens of thousands of rows (D127b).
+    const crossing = await tx
+      .select(TOUCHED_COLUMNS)
+      .from(products)
+      .where(
+        and(
+          where,
+          isListed(status)
+            ? eq(products.status, "hidden")
+            : listedStatus(),
+        ),
+      )
+      .limit(TOUCHED_MAX + 1);
+    // Counted by Postgres (`rowCount`), not by returning every changed id.
+    const result = await tx
+      .update(products)
+      .set({ status })
+      .where(and(where, ne(products.status, status)));
+    return {
+      changed: result.rowCount ?? 0,
+      shownOrHidden:
+        crossing.length > TOUCHED_MAX
+          ? "many"
+          : crossing.map((row) => ({ ...touchedProduct(row), listed: true })),
+    };
+  });
+}
+
+/** `null` when there is no such product. */
 export async function setProductStatus(
   id: string,
   status: ProductStatus,
-): Promise<boolean> {
-  const changed = await getDb()
-    .update(products)
-    .set({ status })
+): Promise<StatusChange | null> {
+  const change = await moveStatus(eq(products.id, id), status);
+  if (change.changed > 0) return change;
+  const [existing] = await getDb()
+    .select({ id: products.id })
+    .from(products)
     .where(eq(products.id, id))
-    .returning({ id: products.id });
-  return changed.length > 0;
+    .limit(1);
+  return existing ? change : null;
 }
 
 export type BulkStatusResult =
-  | { ok: true; changed: number }
+  | ({ ok: true } & StatusChange)
   /** No filter and no ids: refused, because it would mean every product. */
   | { ok: false; reason: "nothing_selected" };
 
@@ -639,11 +732,5 @@ export async function bulkSetProductStatus(
       ? inArray(products.id, [...ids])
       : and(...filterConditions(filter));
 
-  // Counted by Postgres (`rowCount`), not by returning every changed id: an
-  // all-matching change can move tens of thousands of rows (D127b).
-  const result = await getDb()
-    .update(products)
-    .set({ status })
-    .where(and(where, ne(products.status, status)));
-  return { ok: true, changed: result.rowCount ?? 0 };
+  return { ok: true, ...(await moveStatus(where, status)) };
 }

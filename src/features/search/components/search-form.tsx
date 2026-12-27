@@ -54,6 +54,7 @@ export function SearchForm({
   return (
     <Form
       action={ROUTES.search}
+      prefetch={false}
       role="search"
       aria-label="Search the catalogue"
       data-nav-progress=""

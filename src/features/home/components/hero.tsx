@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { ROUTES } from "@/lib/routes";
 import { STARTING_PRICES } from "@/lib/site";
 
@@ -186,7 +186,7 @@ export function Hero() {
           >
             {STARTING_PRICES.map((price) => (
               <li key={price.category}>
-                <Link
+                <IntentLink
                   href={ROUTES[price.category]}
                   transitionTypes={["nav-forward"]}
                   data-probe={`hero-price-${price.category}`}
@@ -237,7 +237,7 @@ export function Hero() {
                     </span>
                     <span className="sr-only">each</span>
                   </span>
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>

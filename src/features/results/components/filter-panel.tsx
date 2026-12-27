@@ -44,7 +44,7 @@
    new URL has rendered; the ids are why every control has one.
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -819,13 +819,13 @@ export function FilterPanel({
           >
             Filters
           </p>
-          <Link
+          <IntentLink
             href={resultsHref(clearFilters(query))}
             data-probe="clear-all"
             className={CLEAR_ALL_CLASS}
           >
             Clear all
-          </Link>
+          </IntentLink>
         </div>
       ) : null}
 

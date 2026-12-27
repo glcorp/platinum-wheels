@@ -11,8 +11,8 @@
  * the section does not render at all (`FeaturedTires`).
  *
  * Cached, because `/` is the one storefront page that is prerendered and the
- * row must not make it dynamic. The entry is tagged `CATALOGUE_TAG`, which the
- * product admin's actions expire on every write. **It has no timer** (owner,
+ * row must not make it dynamic. The entry carries its own seven products' tags,
+ * which the product admin expires when one of them is saved (D203). **It has no timer** (owner,
  * 2026-09-30, D111): a timed revalidation makes Next send
  * `stale-while-revalidate` on `/`, the header D93b reverted (WDG-09). So the
  * row follows the database when staff save a product and on every deploy; a
@@ -28,7 +28,11 @@
 import { unstable_cache } from "next/cache";
 
 import { toProduct } from "@/features/catalog/adapter";
-import { CATALOGUE_TAG } from "@/features/catalog/cache-tag";
+import {
+  CATALOGUE_TAG,
+  HOME_ROW_TAG,
+  productTag,
+} from "@/features/catalog/cache-tag";
 import { getProductsBySlugs } from "@/features/catalog/queries";
 import type { Product } from "@/features/catalog/types";
 
@@ -67,7 +71,10 @@ const readFeatured = unstable_cache(
   async (slugs: readonly string[]): Promise<Product[]> =>
     (await getProductsBySlugs(slugs)).map(toProduct),
   ["home-featured-products", DEPLOYMENT],
-  { tags: [CATALOGUE_TAG], revalidate: false },
+  {
+    tags: [CATALOGUE_TAG, HOME_ROW_TAG, ...FEATURED_SLUGS.map(productTag)],
+    revalidate: false,
+  },
 );
 
 /**

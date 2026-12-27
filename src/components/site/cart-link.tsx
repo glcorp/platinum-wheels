@@ -39,7 +39,7 @@
    under the loader, the skip link and every dialog (top layer).
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -159,14 +159,14 @@ export function CartLink() {
           {icon}
         </span>
       ) : (
-        <Link
+        <IntentLink
           href={ROUTES.cart}
           aria-label={label}
           data-probe="cart-link"
           className="text-on-photo relative inline-flex size-11 touch-manipulation items-center justify-center active:translate-y-px"
         >
           {icon}
-        </Link>
+        </IntentLink>
       )}
 
       {/* The prompt. `fixed`, full width less the 16px page gutter on a phone

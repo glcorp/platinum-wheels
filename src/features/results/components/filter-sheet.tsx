@@ -23,7 +23,7 @@
    the no-JS path alive — with scripting off the button is a plain GET submit.
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -180,14 +180,14 @@ export function FilterSheet({ view }: FilterSheetProps) {
             </p>
             {/* Right cluster `display:flex;gap:16px;align-items:center`. */}
             <div className="flex items-center gap-4">
-              <Link
+              <IntentLink
                 href={resultsHref(clearFilters(view.query))}
                 onClick={close}
                 data-probe="clear-all"
                 className={CLEAR_ALL_CLASS}
               >
                 Clear all
-              </Link>
+              </IntentLink>
               {/* 44×44 box, `border:1px solid var(--border-strong)`, no radius,
                   18×18 mark stroke 1.6 round caps in `--text`. A `<span>` on the
                   artboard; it dismisses a dialog, so it is a button. */}

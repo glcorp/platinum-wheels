@@ -18,6 +18,8 @@ import type {
   WheelSpecsRow,
 } from "@/db/schema";
 
+import type { TouchedProduct } from "./cache-tag";
+
 export type ProductCategory = ProductRow["category"];
 export type ProductStatus = ProductRow["status"];
 export type TireSizeFormat = TireSpecsRow["sizeFormat"];
@@ -440,7 +442,14 @@ export interface NewProduct {
 }
 
 export type WriteProductResult =
-  | { ok: true; id: string; slug: string }
+  | {
+      ok: true;
+      id: string;
+      slug: string;
+      /** The product before the write (an edit) and after it, for the kept
+       *  pages the write expires (`cache-tag.ts`, D203). */
+      touched: TouchedProduct[];
+    }
   /** Another product already carries this vendor + SKU. */
   | { ok: false; reason: "source_taken"; vendor: string; vendorSku: string }
   | { ok: false; reason: "not_found" }

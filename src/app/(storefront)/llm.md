@@ -51,8 +51,12 @@ logic, the parity baseline and the feature boundary both stop meaning anything.
 - [`product-cache/[slug]/page.tsx`](product-cache/[slug]/page.tsx) — **D194.** The bare
   `/products/<slug>` page, kept: the same `ProductPage` with an empty query, no `searchParams`, and
   `generateStaticParams` returning nothing, so each slug renders on its first visit and is then served from
-  the cache until a catalogue write expires `CATALOGUE_TAG`. Reached only through `src/proxy.ts`'s rewrite;
+  the cache until a product it shows is saved (**D203**, `keepUntilChanged`). Reached only through `src/proxy.ts`'s rewrite;
   asked for by name it is the storefront 404.
+- [`listing-cache/[category]/page.tsx`](listing-cache/[category]/page.tsx) — **D203.** The bare `/tires`,
+  `/wheels` and `/accessories`, kept the same way; `ListingPage` and `LISTING_METADATA`
+  (`features/results/components/listing-page.tsx`) serve both it and the three per-request routes, which now
+  answer only URLs with a filter, a vehicle or a sort.
 - ~~`loading.tsx`~~ — **removed 2026-09-29 (D91b, owner ruling).** Its group-level Suspense boundary
   streamed every page into `<div hidden id="S:0">` behind the skeleton, so with JavaScript off every
   route showed only the skeleton (every no-JS promise in D44/D45/D50/D83 was void while the served HTML

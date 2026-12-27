@@ -20,7 +20,7 @@
    --------------------------------------------------------------------------- */
 
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -65,7 +65,7 @@ export function CartLineRow({ line, onQuantity, onRemove }: CartLineRowProps) {
       {/* Photo: the card's square on `--bg`, `object-contain`, never cropped.
           No photo: the empty `--surface-2` tile, without the card
           placeholder's brand wordmark, which does not fit 80px. */}
-      <Link
+      <IntentLink
         href={productRoute(slug)}
         tabIndex={-1}
         aria-hidden="true"
@@ -87,7 +87,7 @@ export function CartLineRow({ line, onQuantity, onRemove }: CartLineRowProps) {
         ) : (
           <span className="bg-surface-2 block h-full w-full" />
         )}
-      </Link>
+      </IntentLink>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -97,13 +97,13 @@ export function CartLineRow({ line, onQuantity, onRemove }: CartLineRowProps) {
               {item.brand}
             </span>
           ) : null}
-          <Link
+          <IntentLink
             href={productRoute(slug)}
             className="display text-ink text-display-24 tap-extend break-words active:opacity-70 sm:text-display-28"
           >
             {item.model}
             <span className="sr-only">{` ${item.size}`}</span>
-          </Link>
+          </IntentLink>
           <span className="numeral text-ink-muted text-14 leading-tight sm:text-15">
             {item.size}
           </span>

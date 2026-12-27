@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 import { redirectToCanonicalVehicle } from "@/features/finder/canonical";
-import { ResultsPage } from "@/features/results/components/results-page";
-import { JsonLd } from "@/features/seo/json-ld";
-import { pageMetadata } from "@/features/seo/metadata";
-import { categoryBreadcrumb } from "@/features/seo/schema";
+import {
+  LISTING_METADATA,
+  ListingPage,
+} from "@/features/results/components/listing-page";
 import { ROUTES } from "@/lib/routes";
 
 /* ---------------------------------------------------------------------------
@@ -17,16 +17,12 @@ import { ROUTES } from "@/lib/routes";
    measured geometry. `/wheels` and `/accessories` are its siblings, not its
    replacements. The URL was `/results` until D112 moved it to `/tires`; the
    feature folder, the artboards and the parity report keep the name `results`.
+
+   Since D203 this route answers only a URL with a filter, a vehicle or a sort;
+   the bare one is `/listing-cache/[category]`, the same page kept.
    --------------------------------------------------------------------------- */
 
-/* The canonical is the bare path whatever the URL carries, so every search,
-   filter and sort of this page points at one address (D112). */
-export const metadata: Metadata = pageMetadata({
-  title: "Tires Across Canada",
-  description:
-    "Winter, all-season, all-weather and summer tires from an online store serving customers across Canada. Search by vehicle or size, then request a quote.",
-  path: ROUTES.tires,
-});
+export const metadata: Metadata = LISTING_METADATA.tires;
 
 export default async function Tires({
   searchParams,
@@ -34,10 +30,5 @@ export default async function Tires({
   /* An old model name in the URL goes to the canonical one (D155). */
   const query = await searchParams;
   redirectToCanonicalVehicle(ROUTES.tires, query);
-  return (
-    <>
-      <ResultsPage category="tires" searchParams={query} />
-      <JsonLd data={categoryBreadcrumb("tires")} />
-    </>
-  );
+  return <ListingPage category="tires" query={query} />;
 }

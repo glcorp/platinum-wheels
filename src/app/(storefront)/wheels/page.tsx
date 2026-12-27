@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 import { redirectToCanonicalVehicle } from "@/features/finder/canonical";
-import { ResultsPage } from "@/features/results/components/results-page";
-import { JsonLd } from "@/features/seo/json-ld";
-import { pageMetadata } from "@/features/seo/metadata";
-import { categoryBreadcrumb } from "@/features/seo/schema";
+import {
+  LISTING_METADATA,
+  ListingPage,
+} from "@/features/results/components/listing-page";
 import { ROUTES } from "@/lib/routes";
 
 /* ---------------------------------------------------------------------------
@@ -19,25 +19,16 @@ import { ROUTES } from "@/lib/routes";
    and a vehicle in the URL derives a bolt pattern rather than a tire size.
    All of it is read from `CATEGORY_CONFIG` — no layout, primitive, utility or
    measured value is duplicated or forked.
+
+   Since D203 this route answers only a URL with a filter, a vehicle or a sort;
+   the bare one is `/listing-cache/[category]`, the same page kept.
    --------------------------------------------------------------------------- */
 
-/* The canonical is the bare path whatever the URL carries, so every search,
-   filter and sort of this page points at one address (D112). */
-export const metadata: Metadata = pageMetadata({
-  title: "Wheels Across Canada",
-  description:
-    "Wheels by diameter, width and bolt pattern from an online store serving customers across Canada. Search by vehicle, then request a quote.",
-  path: ROUTES.wheels,
-});
+export const metadata: Metadata = LISTING_METADATA.wheels;
 
 export default async function Wheels({ searchParams }: PageProps<"/wheels">) {
   /* An old model name in the URL goes to the canonical one (D155). */
   const query = await searchParams;
   redirectToCanonicalVehicle(ROUTES.wheels, query);
-  return (
-    <>
-      <ResultsPage category="wheels" searchParams={query} />
-      <JsonLd data={categoryBreadcrumb("wheels")} />
-    </>
-  );
+  return <ListingPage category="wheels" query={query} />;
 }

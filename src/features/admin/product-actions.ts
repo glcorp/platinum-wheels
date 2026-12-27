@@ -19,9 +19,6 @@
    idiom in this repo (`payment-link-actions.ts`).
    --------------------------------------------------------------------------- */
 
-import { updateTag } from "next/cache";
-
-import { CATALOGUE_TAG } from "@/features/catalog/cache-tag";
 import {
   ACCESSORY_KINDS,
   PRODUCT_CATEGORIES,
@@ -45,6 +42,7 @@ import {
   updateProduct,
 } from "@/features/catalog/store";
 
+import { productsChanged, statusChanged } from "./catalogue-expiry";
 import {
   BULK_IDS_MAX,
   PRODUCT_ID_FIELD,
@@ -91,21 +89,12 @@ function invalid(
   return { status: "invalid", errors, formError, values: echo(formData) };
 }
 
-/**
- * A write landed: expire every cached catalogue read (the home page's
- * featured row today), so the storefront is never staler than the last save.
- * `updateTag` also makes Next re-render the route the form was posted from.
- */
-function catalogueChanged(): void {
-  updateTag(CATALOGUE_TAG);
-}
-
 function fromWriteResult(
   formData: FormData,
   result: WriteProductResult,
 ): ProductFormState {
   if (result.ok) {
-    catalogueChanged();
+    productsChanged(result.touched);
     return { status: "saved", id: result.id, slug: result.slug };
   }
   switch (result.reason) {
@@ -207,13 +196,14 @@ export async function setProductStatusAction(
     return { status: "invalid", message: "Choose a status from the list." };
   }
   const id = readString(formData, PRODUCT_ID_FIELD);
-  if (!UUID.test(id) || !(await setProductStatus(id, status))) {
+  const change = UUID.test(id) ? await setProductStatus(id, status) : null;
+  if (change === null) {
     return {
       status: "invalid",
       message: "This product no longer exists. Reload the list and try again.",
     };
   }
-  catalogueChanged();
+  statusChanged(change);
   return { status: "done", to: status, changed: 1 };
 }
 
@@ -308,6 +298,6 @@ export async function bulkSetProductStatusAction(
       message: "Select some products or filter the list first.",
     };
   }
-  catalogueChanged();
+  statusChanged(result);
   return { status: "done", to: status, changed: result.changed };
 }

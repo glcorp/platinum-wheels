@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { cx } from "@/lib/cx";
@@ -239,7 +239,7 @@ type NativeButtonProps = ButtonOwnProps &
 
 /** With an `href` this renders `next/link` (docs/decisions.md §4). A link is
  *  never disabled — pass no `href` and use `disabled` for that. */
-type LinkButtonProps = ButtonOwnProps & ComponentPropsWithoutRef<typeof Link>;
+type LinkButtonProps = ButtonOwnProps & ComponentPropsWithoutRef<typeof IntentLink>;
 
 export type ButtonProps = NativeButtonProps | LinkButtonProps;
 
@@ -255,7 +255,7 @@ export function Button(props: ButtonProps) {
     } = props;
 
     return (
-      <Link
+      <IntentLink
         {...anchorProps}
         href={href}
         className={buttonClasses(variant, size, fullWidth, className)}

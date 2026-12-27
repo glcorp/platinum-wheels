@@ -1,5 +1,14 @@
 # Platinum Wheels — session handoff
 
+**Last updated 2026-12-27 (usage: page views stop costing database time, D203, branch `usage-optimisation`).**
+Neon ran out because one database read sat in front of every product page view; Vercel because every card on
+screen loaded its page and each page was stored twice. Now the build carries the product list, the bare category
+pages are stored, a save clears only the pages showing that product, and links load when touched. Root `llm.md` D203.
+- **Checked:** the fixture gate with the new `kept-pages` spec, unit tests, before and after counts, the photo
+  morph under network delay, the site with Postgres stopped.
+- **Not checked:** Vercel and Neon themselves. After the release, read both usage pages for a week
+  (`docs/rotate-neon-vercel.md` §7). The firewall rule "Block heavy crawlers" (Exa, SE Ranking) is live since 2026-12-27.
+
 **Last updated 2026-10-24 (vendor details in a staff-only sourcing email; part number hidden, D193, branch
 `claude/plan-un5o7b`, PR #69).** Each quote request now also sends staff a sourcing email: per product the shop
 SKU, then each vendor's name, SKU and link (product page, else the vendor's website). Its Reply-To is the shop,

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 
 import type { ProductView } from "@/features/product/types";
 import { cx } from "@/lib/cx";
@@ -77,23 +77,23 @@ export function PdpBreadcrumb({ view, className }: PdpBreadcrumbProps) {
             the page slides back the way it came; `active:opacity-70` is the
             text-link press. The results crumb also carries `product-back`,
             the type the card's type-keyed `share` answers to, and is
-            `prefetch={true}`: the
+            loaded whole on intent (`IntentLink`, D203): the
             reverse morph — gallery photo back into its card — only forms if
             the results page renders in the same commit as the navigation
             rather than suspending first (`vercel-react-view-transitions`
             nextjs.md "When Content Must Be Ready"; `loading.tsx` itself was
-            removed in D91b). Home has no card to morph into, so it keeps the default
-            prefetch. This breadcrumb is instantiated once and placed twice
+            removed in D91b). Home has no card to morph into, so it carries no
+            morph type. This breadcrumb is instantiated once and placed twice
             (mobile + desktop copies, `page.tsx`); neither copy holds a named
             VT, so the duplicate is harmless. */}
         <li className="inline">
-          <Link
+          <IntentLink
             href={ROUTES.home}
             transitionTypes={["nav-back"]}
             className="tap-extend-lg hover:text-ink-muted active:opacity-70"
           >
             Home
-          </Link>
+          </IntentLink>
         </li>
         {/* Mobile: plain text, no margin span (`product-mobile.html:90`).
             Desktop: `margin:0 6px` (`product-desktop.html:107`) — `mx-1.5`. */}
@@ -101,14 +101,13 @@ export function PdpBreadcrumb({ view, className }: PdpBreadcrumbProps) {
           <span className="sm:mx-1.5"> / </span>
         </li>
         <li className="inline">
-          <Link
+          <IntentLink
             href={view.backHref}
             transitionTypes={["nav-back", "product-back"]}
-            prefetch={true}
             className="tap-extend-lg hover:text-ink-muted active:opacity-70"
           >
             {view.config.crumb}
-          </Link>
+          </IntentLink>
         </li>
         <li aria-hidden="true" className="inline">
           <span className="sm:mx-1.5"> / </span>

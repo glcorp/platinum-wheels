@@ -56,3 +56,6 @@ next-env.d.ts
 
 # catalogue photo load reports (D139b)
 /photo-report/
+
+# the build's list of product pages (scripts/product-slugs.ts, D203)
+/src/generated/product-slugs.js

@@ -29,7 +29,7 @@
    `aria-pressed` is not used: it belongs to buttons, and these must stay links.
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { useDeferredValue, ViewTransition } from "react";
 import {
   FINDER_FORM_ID,
@@ -92,7 +92,7 @@ export function SiteNavLinks({
     const switchTo: FinderCategory | null =
       finderSwitch && isFinderCategory(item.id) ? item.id : null;
     return (
-      <Link
+      <IntentLink
         key={item.id}
         href={item.href}
         ref={switchTo ? finderSwitchRef(() => setFinderCategory(switchTo)) : undefined}
@@ -116,16 +116,10 @@ export function SiteNavLinks({
            byte-identical — because only an element of its own can be
            named and carried between items by a view transition.
 
-           `prefetch={true}`: a shared `nav-indicator` morph only forms
-           if the destination renders in the same transition. A route
-           that is not ready at the click renders nothing new yet, and
-           the incoming half of the pair never exists
-           (vercel-react-view-transitions, references/nextjs.md "When
-           Content Must Be Ready"). A full prefetch makes the three
-           category pages ready before the click. (This comment used
-           to name `loading.tsx`'s skeleton as the cause; that file was
-           removed in D91b, and the prefetch still earns its place.) */
-        prefetch={true}
+           Loaded on intent (`IntentLink`, D203): the `nav-indicator` morph
+           only forms if the destination renders in the same transition, so
+           the category page starts loading when the pointer rests on the
+           link. Until D203 all three were loaded on every page view. */
         aria-current={isActive ? "true" : undefined}
         className={
           isActive
@@ -142,7 +136,7 @@ export function SiteNavLinks({
             <span aria-hidden="true" className="nav-indicator" />
           </ViewTransition>
         ) : null}
-      </Link>
+      </IntentLink>
     );
   });
 }

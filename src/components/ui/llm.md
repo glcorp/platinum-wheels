@@ -16,7 +16,10 @@ One line each; measurements and per-variant tables live in each file's header co
   darker 1px edge + `--on-season` ink (24px kept by the outline leading); All-Season, Summer and
   All-Weather are `--accent-subtle` + `--text` with the mark in lime (`SEASON_MARK_TINT`). `accent` is the
   drawn solid lime with no mark, unused by any season. DEVIATIONS #125, #126.
-- [`button.tsx`](button.tsx) — `Button`; renders `next/link` when `href` is set, otherwise `<button>`.
+- [`intent-link.tsx`](intent-link.tsx) — **D203.** `IntentLink`, `next/link` that loads its page when a
+  finger lands on it, a mouse rests on it for 60 ms or it takes focus, never because it scrolled into view.
+  **Every storefront link uses it**; a plain `next/link` there loads its page for everyone who scrolls past.
+- [`button.tsx`](button.tsx) — `Button`; renders `IntentLink` when `href` is set, otherwise `<button>`.
   `ButtonProps` adds `variant?: "primary" | "secondary" | "tertiary" | "accent"` (`accent` = the header
   phone CTA, D40), `size?: "panel" | "card" | "compact" | "promo" | "load"` (`:36`; named by role, because
   every height is a responsive pair; `promo` = the home 52→56 CTAs), `fullWidth?: boolean`. Icon gap is
