@@ -7,7 +7,7 @@ pages are stored, a save clears only the pages showing that product, and links l
 - **Checked:** the fixture gate with the new `kept-pages` spec, unit tests, before and after counts, the photo
   morph under network delay, the site with Postgres stopped.
 - **Not checked:** Vercel and Neon themselves. After the release, read both usage pages for a week
-  (`docs/rotate-neon-vercel.md` §7). The firewall rule "Block heavy crawlers" is a draft until published.
+  (`docs/rotate-neon-vercel.md` §7). The firewall rule "Block heavy crawlers" (Exa, SE Ranking) is live since 2026-12-27.
 
 **Last updated 2026-10-24 (vendor details in a staff-only sourcing email; part number hidden, D193, branch
 `claude/plan-un5o7b`, PR #69).** Each quote request now also sends staff a sourcing email: per product the shop
