@@ -25,8 +25,9 @@
 import { unstable_cache } from "next/cache";
 
 import {
-  CATALOGUE_CACHE,
+  catalogueCache,
   catalogueCacheKey,
+  listTag,
 } from "@/features/catalog/cache-tag";
 import {
   accessoryFromParam,
@@ -807,6 +808,6 @@ function readCatalogueCached(
   return unstable_cache(
     () => readCatalogue(query, base),
     [...catalogueCacheKey("results-view"), JSON.stringify(query)],
-    CATALOGUE_CACHE,
+    catalogueCache(listTag(query.category)),
   )();
 }

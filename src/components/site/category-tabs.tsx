@@ -28,7 +28,7 @@
    `data-segment` + `aria-current` is the forced-colours hook (globals.css).
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { finderSwitchRef } from "@/components/site/site-nav-links";
 import { cx } from "@/lib/cx";
 import {
@@ -73,7 +73,7 @@ export function CategoryTabs({
           const selected = item.id === current;
           return (
             <li key={item.id} className={cx("flex", index > 0 && "border-border-strong border-l")}>
-              <Link
+              <IntentLink
                 href={item.href}
                 ref={
                   finderSwitch
@@ -98,7 +98,7 @@ export function CategoryTabs({
                 )}
               >
                 {item.label}
-              </Link>
+              </IntentLink>
             </li>
           );
         })}

@@ -9,8 +9,10 @@ import {
   isAdminHost,
   normalizeHost,
 } from "@/features/admin/host-routing";
+import { isKnownSlug } from "@/features/catalog/known-slugs";
 import { productPageExists } from "@/features/catalog/queries";
 import { payLinkExists } from "@/features/payments/link-exists";
+import { isBareQuery } from "@/lib/kept-url";
 
 /* ---------------------------------------------------------------------------
    Request proxy — host routing for the admin (D97, D115) and payments (D105)
@@ -48,20 +50,27 @@ import { payLinkExists } from "@/features/payments/link-exists";
    reach proxy. If a platform ever decodes the path before testing the
    matcher, that second entry simply matches nothing; the first still holds.
 
-   **Product 404 (D157).** On `/products/<slug>` document requests proxy also
-   reads the catalogue once (`productPageExists`) and answers an unknown or
-   hidden slug with the branded 404, because a `notFound()` thrown from the
-   page gives a 404 whose body only JavaScript paints. That is the one
-   database read proxy makes (not kept: proxy has no data cache, D194); see
-   the `pass` case below.
+   **Product 404 (D157, D203).** Proxy answers an unknown or hidden
+   `/products/<slug>` with the branded 404, because a `notFound()` thrown from
+   the page gives a 404 whose body only JavaScript paints. It knows the slugs
+   from a list written into the build (`known-slugs.ts`), so a view of a real
+   product costs no database read; only a slug missing from that list is looked
+   up (`productPageExists`). Until D203 every view was, which kept the database
+   awake all month. See the `pass` case below.
 
    **Kept product pages (D194).** A bare `/products/<slug>` request (a
    document, a client navigation or a prefetch alike; see `productSlugToCheck`)
    that passes that check is rewritten to `/product-cache/<slug>`, the same
    page rendered once and then served from the cache, so a crawler's repeat
-   visit runs no render and no database read beyond the check above. A URL with a query string keeps
-   the per-request route, and `/product-cache/**` asked for by name is the
-   storefront 404.
+   visit runs no render and no database read. A URL whose query changes the page
+   (`?qty=`, a carried vehicle) keeps the per-request route; one that only
+   carries an ad or analytics parameter is served the kept page (`kept-url.ts`,
+   D203). `/product-cache/**` asked for by name is the storefront 404.
+
+   **Kept category pages (D203).** The same for the bare `/tires`, `/wheels`
+   and `/accessories`: rewritten to `/listing-cache/<category>`. The matcher
+   leaves out URLs carrying the commonest filters, which need no proxy; a
+   filter it does not name still reaches this file and keeps its own route.
 
    **Pay 404 (D184, QA COPY-1).** The same empty-shell behaviour hit
    `/pay/<unknown token>`, bare `/pay` and every deeper pay path, and a plain
@@ -92,8 +101,14 @@ const PRODUCT_PAGE = /^\/products\/([^/]+)\/?$/;
  *  Only proxy's rewrite reaches it. */
 const PRODUCT_CACHE_PATH = "/product-cache";
 
-/** `/product-cache` and anything under it, asked for by name. */
-const PRODUCT_CACHE = /^\/product-cache(\/|$)/;
+/** Either folder of kept pages, or anything under it, asked for by name. */
+const KEPT_PAGES = /^\/(product|listing)-cache(\/|$)/;
+
+/** The kept category pages' folder (D203), reached the same way. */
+const LISTING_CACHE_PATH = "/listing-cache";
+
+/** `/tires`, `/wheels` or `/accessories`, nothing deeper. */
+const LISTING_PAGE = /^\/(tires|wheels|accessories)\/?$/;
 
 /** The pay host's 404 as a real page (`src/app/pay/link-not-found`). Fetched
  *  by `payNotFound` below; never linked. */
@@ -239,28 +254,39 @@ export async function proxy(request: NextRequest) {
          error lets the request through: an outage must never turn a real
          product into a 404. */
       if (await isPayNotFound(request)) return payNotFound(request);
-      /* The kept product page is reached only through the rewrite below
-         (D194): asked for by name, it is the storefront 404, so it is never
-         a second address for a product. */
-      if (PRODUCT_CACHE.test(request.nextUrl.pathname)) {
+      /* A kept page is reached only through the rewrites below (D194, D203):
+         asked for by name, it is the storefront 404, so it is never a second
+         address for a page. */
+      if (KEPT_PAGES.test(request.nextUrl.pathname)) {
         return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
+      }
+      const isRead = request.method === "GET" || request.method === "HEAD";
+      const listing = LISTING_PAGE.exec(request.nextUrl.pathname);
+      if (listing && isRead && isBareQuery(request.nextUrl.searchParams)) {
+        return NextResponse.rewrite(
+          new URL(`${LISTING_CACHE_PATH}/${listing[1]}`, request.url),
+        );
       }
       const slug = productSlugToCheck(request);
       if (slug !== null) {
+        /* Known when this deployment was built: no database read. A product
+           hidden since then gets the page's own 404 until the next deploy. */
         let exists = true;
-        try {
-          exists = await productPageExists(slug);
-        } catch {
-          // Let the page decide; its own error boundary handles the outage.
+        if (!isKnownSlug(slug)) {
+          try {
+            exists = await productPageExists(slug);
+          } catch {
+            // Let the page decide; its own error boundary handles the outage.
+          }
         }
         if (!exists) {
           return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
         }
         /* A bare product URL is served from the kept page (D194): the same
            page with an empty query, rendered once and then answered from the
-           cache until a catalogue write expires it. A URL with any query
-           string (`?qty=`, a carried vehicle) keeps the per-request route. */
-        if (request.nextUrl.search === "") {
+           cache until a save of a product it shows. A URL whose query changes
+           the page (`?qty=`, a carried vehicle) keeps the per-request route. */
+        if (isBareQuery(request.nextUrl.searchParams)) {
           return NextResponse.rewrite(
             new URL(`${PRODUCT_CACHE_PATH}/${encodeURIComponent(slug)}`, request.url),
           );
@@ -305,6 +331,22 @@ export const config = {
     // The kept product page (D194), so it can 404 when asked for by name.
     "/product-cache",
     "/product-cache/:path*",
+    // The category pages (D203): the bare one is served from its kept copy.
+    // `missing` only saves a proxy run on the filters people use most; any
+    // other parameter is judged by `isBareQuery`.
+    {
+      source: "/(tires|wheels|accessories)",
+      missing: [
+        { type: "query", key: "year" },
+        { type: "query", key: "brand" },
+        { type: "query", key: "season" },
+        { type: "query", key: "width" },
+        { type: "query", key: "diameter" },
+        { type: "query", key: "type" },
+      ],
+    },
+    "/listing-cache",
+    "/listing-cache/:path*",
     "/:path(.*%.*)",
     {
       source: "/((?!_next/|.*\\..*).*)",

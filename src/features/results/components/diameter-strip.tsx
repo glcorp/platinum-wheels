@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { chipBox, chipRestClass, chipSelectedClass } from "@/components/ui/chip";
 import { resultsHref } from "@/features/results/query";
 import { RESULTS_WINDOW, type ResultsView } from "@/features/results/types";
@@ -53,7 +53,7 @@ export function DiameterStrip({ view }: { view: ResultsView }) {
   const chip = (value: string | null, label: string) => {
     const selected = field.value === value;
     return (
-      <Link
+      <IntentLink
         key={value ?? "all"}
         href={hrefFor(value)}
         scroll={false}
@@ -63,7 +63,7 @@ export function DiameterStrip({ view }: { view: ResultsView }) {
         className={cx(CHIP, selected ? chipSelectedClass : chipRestClass)}
       >
         {label}
-      </Link>
+      </IntentLink>
     );
   };
 

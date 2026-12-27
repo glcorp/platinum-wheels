@@ -10,6 +10,7 @@ import { PdpGallery } from "@/features/product/components/pdp-gallery";
 import { SimilarProducts } from "@/features/product/components/similar-products";
 import { Specifications } from "@/features/product/components/specifications";
 import {
+  keepUntilChanged,
   loadProduct,
   loadProductRows,
   loadTitleSiblings,
@@ -110,27 +111,35 @@ export async function productMetadata(slug: string): Promise<Metadata> {
 export async function ProductPage({
   slug,
   query,
+  kept = false,
 }: {
   slug: string;
   query: ProductSearchParams;
+  /** The page is being stored (`/product-cache/[slug]`): tie it to the
+   *  products it shows, so a save of one of them expires it (D203). */
+  kept?: boolean;
 }) {
   const detail = await loadProduct(slug);
   /* An unknown slug is a 404, and so is a HIDDEN product. A DISCONTINUED one
      is not: the page still returns 200 and shows it as unavailable, so an old
      link still lands somewhere that takes an enquiry
      (`docs/decisions.md:116`, D105b). */
-  if (!detail) notFound();
+  if (!detail) {
+    /* A kept 404 is tied to its slug, so publishing the product clears it. */
+    if (kept) await keepUntilChanged(slug, null);
+    notFound();
+  }
 
   /* Read once: `productView` derives from it, and `BuyPanel` passes it down to
      `QuantityControl` so a `?qty=` link changes that param and preserves every
      other one (D50). */
   /* The checked vehicle also narrows `Other sizes` to the sizes that fit it
      (C1); `productView` checks it again from the same params. */
-  const view = productView(
-    detail,
-    query,
-    await loadProductRows(detail, parseVehicle(query)),
-  );
+  const rows = await loadProductRows(detail, parseVehicle(query));
+  if (kept) {
+    await keepUntilChanged(slug, detail, [...rows.similar, ...rows.otherSizes]);
+  }
+  const view = productView(detail, query, rows);
   const { product } = view;
   const breadcrumb = <PdpBreadcrumb view={view} />;
   const seo = toProductSeo(product, view);

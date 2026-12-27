@@ -73,7 +73,7 @@ and the `metadata` of `layout.tsx` and of each indexable page.
   Google-Extended, Bytespider, AhrefsBot, SemrushBot and others) off the whole site (owner, 2026-10-26:
   *"Add robots.txt blocks for AI and SEO-tool crawlers to PR #70 (keep Google and Bing)"*). Search engines
   and the AI answer engines' own fetchers (OAI-SearchBot, PerplexityBot, Claude-SearchBot; *derived*) are not
-  named, so they keep the `*` rules. A crawler that ignores `robots.txt` is left to the Vercel Firewall.
+  named, so they keep the `*` rules. A crawler that ignores `robots.txt` is left to the Vercel Firewall. **D203** adds Exa, SE Ranking and Reflection.
 - **Never indexed, never in a sitemap:** `/styleguide`, `/qa-error`, `/cart` (D122), every admin page
   (on its own host since D115), `/pay/**`. Each sets
   its own `robots`, which wins in both flag states. The sitemap lists are allow-lists.

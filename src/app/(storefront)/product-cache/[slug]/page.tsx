@@ -18,10 +18,10 @@ import {
    first request for a slug renders it and every later one is served from the
    cache. `generateStaticParams` returns nothing, so the build renders none of
    the 40,000 and each is rendered on its first visit (Next's "all paths at
-   runtime", `generate-static-params.md`). Its reads are tagged
-   `CATALOGUE_TAG` (`features/product/load.ts`), so a staff save in the admin
-   expires every kept page with the data (`updateTag`, D109) and the next
-   visit renders it fresh. The page is the same component as
+   runtime", `generate-static-params.md`). It is tied to
+   the products it shows (`keepUntilChanged`, `features/product/load.ts`), so a
+   staff save expires the pages that show that product and no others (D203),
+   and the next visit renders them fresh. The page is the same component as
    `/products/[slug]` with an empty query: quantity 1, no vehicle.
    --------------------------------------------------------------------------- */
 
@@ -40,5 +40,5 @@ export default async function CachedProductRoute({
   params,
 }: PageProps<"/product-cache/[slug]">) {
   const { slug } = await params;
-  return <ProductPage slug={slug} query={{}} />;
+  return <ProductPage slug={slug} query={{}} kept />;
 }

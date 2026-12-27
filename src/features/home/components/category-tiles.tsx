@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 
 import { ROUTES } from "@/lib/routes";
 
@@ -93,11 +93,10 @@ export function CategoryTiles() {
         >
           {/* Tires — `grid-row:1/3` on desktop, COMPUTED 885.333×656
               (home.md:39,175). */}
-          <Link
+          <IntentLink
             href={ROUTES.tires}
             data-probe="tile-tires"
             transitionTypes={["nav-forward"]}
-            prefetch={true}
             className="relative block h-75 overflow-hidden border border-border text-on-photo md:h-auto md:row-span-2 transition-card ease-card duration-150 hover:-translate-y-0.5 hover:border-accent-hover"
           >
             {/* `tires-tile.webp`, NOT the `zeta-antarctica-sport` cut-out the
@@ -130,15 +129,14 @@ export function CategoryTiles() {
                 Browse →
               </span>
             </div>
-          </Link>
+          </IntentLink>
 
           {/* Wheels — COMPUTED 442.666×320 (home.md:39,176). No
               `object-position` override — defaults to centre. */}
-          <Link
+          <IntentLink
             href={ROUTES.wheels}
             data-probe="tile-wheels"
             transitionTypes={["nav-forward"]}
-            prefetch={true}
             className="relative block h-50 overflow-hidden border border-border text-on-photo md:h-auto transition-card ease-card duration-150 hover:-translate-y-0.5 hover:border-accent-hover"
           >
             {/* `wheels-tile.webp`, not the `spec1-sp51` cut-out — same ruling
@@ -161,15 +159,14 @@ export function CategoryTiles() {
                 Browse →
               </span>
             </div>
-          </Link>
+          </IntentLink>
 
           {/* Accessories — COMPUTED 442.666×320 (home.md:39,177), `cover`
               fit, no inset padding. */}
-          <Link
+          <IntentLink
             href={ROUTES.accessories}
             data-probe="tile-accessories"
             transitionTypes={["nav-forward"]}
-            prefetch={true}
             className="relative block h-50 overflow-hidden border border-border text-on-photo md:h-auto transition-card ease-card duration-150 hover:-translate-y-0.5 hover:border-accent-hover"
           >
             <Image
@@ -188,7 +185,7 @@ export function CategoryTiles() {
                 Browse →
               </span>
             </div>
-          </Link>
+          </IntentLink>
         </div>
       </div>
     </section>

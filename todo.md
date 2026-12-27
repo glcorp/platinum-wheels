@@ -285,6 +285,13 @@ C1. **Prices stay off for launch; turning them on is one variable and a redeploy
 C2. **Have the privacy page's cart sentence reviewed** with the rest of the policy (D122 changed one
    factual sentence: the cart is kept in the browser's local storage).
 
+## Owner — usage (D203)
+
+U1. **Move the Vercel team to Pro.** The free plan is for non-commercial use, whatever the usage. Then set a spend
+   limit under Billing. **Done when:** the team's plan reads Pro.
+U2. **Read both usage pages a week after D203 goes live** and add a row to `docs/rotate-neon-vercel.md` §7. On
+   track: Neon under 25 CU-hours a week, Vercel ISR writes under 50,000 a week.
+
 ## Owner, at launch — search (D112)
 
 S1. **Done 2026-10-20:** `SEARCH_INDEXING_ENABLED=true` was set for Production in the same deploy that took

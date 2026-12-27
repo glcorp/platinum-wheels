@@ -95,8 +95,15 @@ Delete this folder and every route loses its product surface, and `/tires`, `/wh
   `published` only.
 - **`Product.images`** (**D167**): every photo in order, set by `toProduct()` from the product page's read
   only; `PdpGallery` turns two or more into a gallery.
-- [`cache-tag.ts`](cache-tag.ts) — `CATALOGUE_TAG`, the one tag for a cached catalogue read; the product
-  admin's actions expire it on every write.
+- [`cache-tag.ts`](cache-tag.ts) — the tags of everything kept from the catalogue, and `expiredTags()`, which
+  of them a save expires (**D203**): the product (`productTag(slug)`, on every page that shows it), its model
+  (`modelTag`, the pages of its other sizes) and its category's lists (`listTag`). `CATALOGUE_TAG` is on
+  everything and is expired only by a change of more than `TOUCHED_MAX` (25) products. Unit-tested
+  (`tests/unit/kept-pages.test.ts`).
+- [`known-slugs.ts`](known-slugs.ts) — **D203.** `isKnownSlug()`, the products listed when this deployment
+  was built, for `src/proxy.ts`. The list is `src/generated/product-slugs.js`, 32-bit hashes, about 210 KB
+  for 40,000 products. A product added later is looked up in the database; one hidden later gets the page's
+  own 404 (blank with JavaScript off) until the next deploy.
 - [`components/product-photo-placeholder.tsx`](components/product-photo-placeholder.tsx) — the tile a
   product with no photo shows in the card and the gallery: its brand in display type (owner, 2026-09-30,
   D108b), or with no brand the accessory type from `ACCESSORY_LABEL` (D133). Only a brand is
@@ -111,13 +118,13 @@ Delete this folder and every route loses its product surface, and `/tires`, `/wh
     `getOtherSizes`, `getSimilarProducts`, `getProductsBySlugs` (`includeDiscontinued` for the cart,
     D122), `getTitleSiblings`, `getPriceBounds`, `getBrands` (every
     brand a category carries, whatever is filtered; D111), `listProductUrls`, and `productPageExists`
-    (one indexed read for `src/proxy.ts`'s product 404, D157; not kept, since proxy has no data cache, D194).
+    (one indexed read for `src/proxy.ts`'s product 404, D157; since D203 only for a slug the build did not know).
     **Since D194** `cache-tag.ts` also holds `CACHE_DATABASE` (the database host and name, moved here from
-    `queries.ts`), `CATALOGUE_CACHE` (the tag, no timer) and `catalogueCacheKey(name)`, which every
-    catalogue read kept between requests uses: `getCategoryBase` here,
-    `features/product/load.ts` and `features/results/search.ts`.
+    `queries.ts`), `catalogueCache(...tags)` (the options, no timer; D203) and `catalogueCacheKey(name)`, which every
+    catalogue read kept between requests uses: `getCategoryBase` here
+    and `features/results/search.ts`.
     **Since D157:** `getBrands`, `getPriceBounds` and `getExtraValues` are internal; pages read them through
-    `getCategoryBase(category)`, an `unstable_cache` under `CATALOGUE_TAG` with no timer, keyed by
+    `getCategoryBase(category)`, an `unstable_cache` under `listTag(category)` (D203) with no timer, keyed by
     `CACHE_DEPLOYMENT` (`cache-tag.ts`) and the database host, holding only what ignores the URL filters
     (brands, value lists, whole-category bounds, the distinct size list). Size selects narrow in memory from
     that list with the D132 predicates. `listProducts` ranks on id and sort keys in a CTE, joins specs only
@@ -319,7 +326,7 @@ Delete this folder and every route loses its product surface, and `/tires`, `/wh
   `<ViewTransition name={`product-photo-${slug}`} default="none">` whose `share` is **type-keyed**:
   `{ "product-open": "morph", "product-back": "morph", default: "none" }`. Only a navigation carrying
   one of those types may pair a card with the PDP gallery — the two PDP links carry
-  `["nav-forward", "product-open"]` and `prefetch={true}`. Any caller that can render the same slug twice
+  `["nav-forward", "product-open"]` and are `IntentLink`s (D203). Any caller that can render the same slug twice
   on one page, or on both ends of a `product-open` navigation, passes `morph={false}`: `/styleguide` and
   `product/`'s `SimilarProducts` do.
 

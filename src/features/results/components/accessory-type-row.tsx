@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 
 import { chipBox, chipRestClass, chipSelectedClass } from "@/components/ui/chip";
 import { AccessoryTypeScroller } from "@/features/results/components/accessory-type-scroller";
@@ -63,7 +63,7 @@ export function AccessoryTypeRow({
   const none = query.chips.length === 0;
 
   const chip = (type: string | null, label: string, selected: boolean, count?: number) => (
-    <Link
+    <IntentLink
       key={type ?? "all"}
       href={resultsHref(withAccessoryType(query, type))}
       scroll={false}
@@ -83,7 +83,7 @@ export function AccessoryTypeRow({
           {count}
         </span>
       )}
-    </Link>
+    </IntentLink>
   );
 
   return (

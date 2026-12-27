@@ -240,9 +240,10 @@ Global rows live in the root [`llm.md`](../../../llm.md) §5b and are referenced
    "Owner — payments".
 3. ~~**Product CRUD screens.**~~ **Built by D116 and D117.** The storefront gallery that shows photos 2–8 is
    built (**D167**, 2026-10-11), and photos may be 50 MB (**D166**). The
-   greeting lines (`greeting.ts`) await the owner's read. Every successful product or photo write calls
-   `updateTag(CATALOGUE_TAG)` (D109), which expires the cached home row and has Next re-render the route
-   it was posted from. Owner.
+   greeting lines (`greeting.ts`) await the owner's read. Every successful product or photo write goes
+   through `catalogue-expiry.ts` (**D203**): it expires only the kept pages that show the product (all of
+   them past 25 products) and calls `refresh()`, which redraws the page it was posted from. A hidden product's
+   edit, or a move between published and discontinued, expires no page but the home row. Owner.
 4. **Switch production to `ADMIN_PASSWORD_HASH`.** `ADMIN_USERNAME`, `ADMIN_PASSWORD` and
    `ADMIN_SESSION_SECRET` are set in the Vercel project (Production + Preview). Until the hash replaces
    `ADMIN_PASSWORD`, every instance logs `admin.config.plaintext_password`. **Deferred by the owner,

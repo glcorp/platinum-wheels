@@ -32,9 +32,6 @@
 
 import { randomBytes } from "node:crypto";
 
-import { updateTag } from "next/cache";
-
-import { CATALOGUE_TAG } from "@/features/catalog/cache-tag";
 import { photoFolder, photoKey, photoSized } from "@/features/catalog/photo-files";
 import { makePhotoSizes } from "@/features/catalog/photo-sizes";
 import {
@@ -58,6 +55,7 @@ import {
 import { getProductById } from "@/features/catalog/store";
 import { productName } from "@/lib/product-name";
 
+import { photosChanged } from "./catalogue-expiry";
 import {
   PHOTO_FIELD,
   PHOTO_LIMITS,
@@ -126,8 +124,12 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : "unknown";
 }
 
-function catalogueChanged(): void {
-  updateTag(CATALOGUE_TAG);
+/** The photo write landed: expire the pages that show this product (D203). */
+async function photoSaved(productId: string): Promise<void> {
+  const product = await getProductById(productId);
+  if (product) {
+    photosChanged({ ...product, listed: product.status !== "hidden" });
+  }
 }
 
 async function deleteKeys(store: PhotoStore, keys: readonly string[]): Promise<void> {
@@ -284,7 +286,7 @@ export async function addPhoto(formData: FormData): Promise<PhotoActionResult> {
         }
       : { ok: false, message: "This product no longer exists. Go back to the list." };
   }
-  catalogueChanged();
+  await photoSaved(productId);
   return { ok: true };
 }
 
@@ -318,7 +320,7 @@ export async function removePhoto(formData: FormData): Promise<PhotoActionResult
   if (url === null) {
     return { ok: false, message: "This photo is already gone. Reload the page." };
   }
-  catalogueChanged();
+  await photoSaved(productId);
   const store = photoStore();
   if (store) {
     await deleteKeys(store, storedKeys(store, productId, url));
@@ -342,6 +344,6 @@ export async function movePhoto(formData: FormData): Promise<PhotoActionResult> 
   if (!(await moveProductPhoto(productId, photoId, move))) {
     return { ok: false, message: "This photo is already gone. Reload the page." };
   }
-  catalogueChanged();
+  await photoSaved(productId);
   return { ok: true };
 }

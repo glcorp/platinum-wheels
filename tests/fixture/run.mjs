@@ -245,6 +245,7 @@ try {
       console.log("fixture: FIXTURE_SKIP_BUILD=1, reusing .next");
     } else {
       console.log(`fixture: next build (indexing ${indexing ? "ON" : "off"}) ...`);
+      sh("npm", ["run", "build:slugs"], env, "product slug list");
       sh(process.execPath, [nextBin, "build"], env, "next build");
     }
     startApp(env);
@@ -272,7 +273,10 @@ try {
 
   if (mode === "up") {
     const env = appEnv(creds, false);
-    if (process.env.FIXTURE_SKIP_BUILD !== "1") sh(process.execPath, [nextBin, "build"], env, "next build");
+    if (process.env.FIXTURE_SKIP_BUILD !== "1") {
+      sh("npm", ["run", "build:slugs"], env, "product slug list");
+      sh(process.execPath, [nextBin, "build"], env, "next build");
+    }
     const appPid = startApp(env);
     await waitForApp();
     mkdirSync(runDir, { recursive: true });
@@ -302,6 +306,7 @@ try {
     "vendor-codes",
     "accessory-types",
     "top-bar",
+    "kept-pages",
     "--project=chromium-1440",
     // One retry, reported as "flaky" and never hidden: a 130-test run on a loaded
     // laptop has produced a single unreproduced miss (`tests/llm.md` Open).

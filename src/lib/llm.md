@@ -8,6 +8,10 @@ CTA, the footer, the contact section and every `tel:`/`mailto:` link lose their 
 the next session guesses which of the two phone numbers is real.
 
 ## Owns
+- [`kept-url.ts`](kept-url.ts) — **D203.** `isBareQuery()`: whether a URL's query is only ad or analytics
+  parameters, so `src/proxy.ts` may serve the kept page.
+- [`slug-hash.ts`](slug-hash.ts) — **D203.** The hash and packing of the build's slug list, shared by the
+  script that writes it and the code that reads it.
 - [`cx.ts`](cx.ts) — `cx()` and `join()`, the build's two class-merge helpers (**D63**, audit finding
   S2). Consolidated from **13** local copies across `src/components/ui/` and four feature files. They
   stay two functions because they are not interchangeable: `cx` is variadic and filters falsy values,

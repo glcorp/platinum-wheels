@@ -139,6 +139,8 @@ function SearchBox({ vehicle }: { vehicle: VehicleParams | null }) {
   return (
     <Form
       action={ROUTES.search}
+      /* Not loaded ahead (D203): every page view asked the server for it. */
+      prefetch={false}
       role="search"
       aria-label="Site search"
       data-nav-progress=""
@@ -250,6 +252,7 @@ export function SiteSearch({ vehicle = null }: { vehicle?: VehicleParams | null 
         >
           <Form
             action={ROUTES.search}
+            prefetch={false}
             role="search"
             aria-label="Site search"
             data-nav-progress=""

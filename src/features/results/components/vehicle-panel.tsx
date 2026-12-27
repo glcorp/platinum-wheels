@@ -21,7 +21,7 @@
    offers `Remove vehicle`, the same URL without the car.
    --------------------------------------------------------------------------- */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 
 import { CATEGORY_CONFIG, EXTRA_PARAM } from "@/features/catalog/categories";
 import { VehicleFinder } from "@/features/finder/components/vehicle-finder";
@@ -181,7 +181,7 @@ export function VehiclePanel({
           {fits ? "Showing what fits your " : "We don't have fit data for your "}
           <span className="text-ink font-bold">{label}</span>
           {fits ? ". " : " yet, so everything is shown. "}
-          <Link
+          <IntentLink
             href={resultsHref({
               ...query,
               vehicle: null,
@@ -191,7 +191,7 @@ export function VehiclePanel({
             className="text-ink underline underline-offset-4 hover:decoration-accent active:opacity-70"
           >
             Remove vehicle
-          </Link>
+          </IntentLink>
         </p>
       )}
       <VehicleFinder

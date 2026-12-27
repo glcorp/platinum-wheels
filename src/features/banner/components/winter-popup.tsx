@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -186,7 +186,7 @@ export function WinterPopup() {
 
       <div className="wpop-body pb-safe flex flex-col justify-center px-4 pt-1 sm:px-8 sm:pt-14 sm:pb-8 md:px-10">
         {OFFERS.map((offer, index) => (
-          <Link
+          <IntentLink
             key={offer.href}
             href={offer.href}
             onClick={close}
@@ -215,7 +215,7 @@ export function WinterPopup() {
                 </svg>
               </span>
             </span>
-          </Link>
+          </IntentLink>
         ))}
       </div>
     </dialog>

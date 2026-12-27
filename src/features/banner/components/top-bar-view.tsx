@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 import type { CSSProperties } from "react";
 
 import { cx } from "@/lib/cx";
@@ -135,9 +135,9 @@ export function TopBarView({
       {link === null ? (
         <div className={row}>{ticker}</div>
       ) : link.startsWith("/") ? (
-        <Link href={link} className={cx("group", row)}>
+        <IntentLink href={link} className={cx("group", row)}>
           {ticker}
-        </Link>
+        </IntentLink>
       ) : (
         <a href={link} target="_blank" rel="noopener noreferrer" className={cx("group", row)}>
           {ticker}

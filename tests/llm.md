@@ -9,7 +9,9 @@ has to be rediscovered by the owner in a screenshot (D84, D86 were).
 **Partly revived 2026-10-05 (launch-audit batch 2).** Parked since 2026-09-30 (D111) because the specs asserted
 on the deleted sample catalogue. A committed **fixture database** now exists (`tests/fixture/`, below), and
 the cheap specs run against it: `seo`, `routes`, `smoke`, `error-boundary`, plus three new ones for the
-cart send, the `/pay` states and the admin save. **Those seven are a gate** (`npm run test:e2e:fixture`).
+cart send, the `/pay` states and the admin save. **Those seven are a gate** (`npm run test:e2e:fixture`), as is `kept-pages` since D203: which URLs are
+served a stored page, that links load on intent only, and that a save expires the pages showing the product
+and no others.
 Every other spec is still parked, kept as written, and is not a gate: see Open for what each waits on. The
 rules in this file apply to all of them.
 

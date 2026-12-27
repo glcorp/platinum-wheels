@@ -155,12 +155,16 @@ from `design/assets/`, and parity becomes eyeballing — which
   `MODEL_ALIASES` gains 14 tire folds; `MODEL_NOT_FOLDED` lists the look-alikes left apart. Three more final
   checks fail the run: a dash in a description, a load index above 150, a Lug Nuts row whose Model is BOLT.
 
+- [`product-slugs.ts`](product-slugs.ts) — **D203.** `npm run build:slugs`, run by `npm run build` after the
+  migrations: writes the listed products' slugs to `src/generated/product-slugs.js` for `src/proxy.ts`. It
+  never fails a build; with no database the list is empty and the proxy asks per slug, as before.
+
 ## Rules
 - **A script that writes the catalogue leaves the storefront's kept pages stale (D194).** `catalog-import`,
   `catalog-photos`, `catalog-photo-add` and `catalog-photo-replace` write the database directly and never
-  expire `CATALOGUE_TAG`, so kept product pages, listings and the category bases go on showing the old
-  data. After a run against production, **redeploy** (every cache is keyed by the deployment) or save any
-  product in the admin (which expires the tag). `og.jpg` and the sitemaps follow within their CDN times
+  expire a tag, so kept product pages, listings and the category bases go on showing the old
+  data. After a run against production, **redeploy** (every cache is keyed by the deployment, and the build
+  rewrites the slug list). Saving a product in the admin no longer refreshes the rest (D203). `og.jpg` and the sitemaps follow within their CDN times
   (a week, a day).
 - **`client-assets/` is where client material supplied AFTER the design export goes** (D63).
   `design/assets/**` is the frozen export and is never added to (D55), so later photography lands in

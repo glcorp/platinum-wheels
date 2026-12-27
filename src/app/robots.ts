@@ -93,6 +93,14 @@ const BLOCKED_CRAWLERS = [
   "Barkrowler",
   "rogerbot",
   "PetalBot",
+  // D203: seen reading thousands of pages a day (2026-12-27). An AI search
+  // index and two tools that sell page data; the Firewall also refuses the
+  // first two, which do not all obey this file.
+  "ExaBot",
+  "ExaSearchBot",
+  "SERankingBacklinksBot",
+  "SERankingBot",
+  "Reflectionbot",
 ];
 
 export default async function robots(): Promise<MetadataRoute.Robots> {

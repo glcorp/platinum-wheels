@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 
 import type { SentLine, SentRequest } from "@/lib/cart";
 import { productRoute } from "@/lib/routes";
@@ -49,14 +49,14 @@ export function SentLines({ lines }: { lines: readonly SentLine[] }) {
           className="border-border flex flex-col gap-1 border-t py-3 first:border-t-0 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
         >
           <span className="flex min-w-0 flex-col gap-0.5">
-            <Link
+            <IntentLink
               href={productRoute(line.slug)}
               className="text-ink tap-extend text-15 leading-snug font-medium wrap-anywhere underline-offset-3 hover:underline active:opacity-70 sm:text-16"
             >
               {/* The brand's own spelling, never translated (D93b, WDG-15). */}
               {line.brand ? <span translate="no">{line.brand} </span> : null}
               {line.model}
-            </Link>
+            </IntentLink>
             <span className="numeral text-ink-muted text-13 leading-tight wrap-anywhere sm:text-14">
               {line.size}
             </span>

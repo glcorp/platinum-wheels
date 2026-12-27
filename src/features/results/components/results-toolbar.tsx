@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/ui/intent-link";
 
 import { CATEGORY_CONFIG } from "@/features/catalog/categories";
 import { SortSelect } from "@/features/results/components/sort-select";
@@ -117,13 +117,13 @@ export function ResultsToolbar({ view }: ResultsToolbarProps) {
                   D92b: `nav-back` because Home is up the hierarchy from a
                   results page, so the page slides the way it came;
                   `active:opacity-70` is the text-link press. */}
-              <Link
+              <IntentLink
                 href={ROUTES.home}
                 transitionTypes={["nav-back"]}
                 className="tap-extend-lg hover:text-ink-muted active:opacity-70"
               >
                 Home
-              </Link>{" "}
+              </IntentLink>{" "}
               {/* `margin:0 6px` — results-desktop.html:112. */}
               <span className="mx-1.5" aria-hidden="true">
                 /

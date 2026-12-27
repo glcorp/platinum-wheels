@@ -25,11 +25,11 @@ undesigned route and the global 404 (`src/app/not-found.tsx:2`).
   "site-header"`, so route transitions pin it instead of sliding it; inactive nav items carry the
   `nav-rule` hover (DEVIATIONS #76); the active item paints its lime underline as a `nav-indicator` span
   inside `<ViewTransition name="nav-indicator">` so it travels on a category change; the three nav links
-  are `prefetch={true}` because the indicator only travels if the destination renders in the same
-  transition; the logo is typed `nav-back`. Shared by `/`, `/tires` and `/products/[slug]`
+  are `IntentLink`s (**D203**, `components/ui/`), loaded when the pointer rests on them, because the
+  indicator only travels if the destination renders in the same transition; the logo is typed `nav-back`. Shared by `/`, `/tires` and `/products/[slug]`
   (unbuilt routes may still import it per D26/D39). 88px bar from `sm:` / 68px below.
   **D128:** a third prop, `finderSwitch` (passed by `/` only), and the desktop link row moved into
-  `site-nav-links.tsx` (classes, `prefetch` and the travelling indicator unchanged). With
+  `site-nav-links.tsx` (classes and the travelling indicator unchanged). With
   `finderSwitch` the header also renders one `sr-only` line, `Changes the vehicle finder on this page`
   (`id={FINDER_SWITCH_HINT_ID}`), that both link sets reference with `aria-describedby`.
 - [`site-nav-links.tsx`](site-nav-links.tsx) — `"use client"`, `SiteNavLinks({ items, active,

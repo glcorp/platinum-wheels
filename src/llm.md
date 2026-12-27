@@ -15,14 +15,22 @@ business logic) and *constants*, so that a change lands in exactly one place.
   authorisation. **Since the launch audit (D145; D151)** it also answers a path whose
   percent-encoding cannot be decoded (`/products/%FF`) with that host's 404 instead of Next's unbranded
   500, so its matcher also covers `/products/**`, `/sitemaps/**` and any path containing `%`. Ordinary
-  storefront pages still never reach it (the LCP reason in its header comment). **Since D157** it also
+  storefront pages still never reach it (the LCP reason in its header comment), except the three category
+  pages since D203, below. **Since D157** it also
   answers a `/products/<slug>` document request (no `RSC` header) for an unknown or hidden slug with the
-  branded 404, after one indexed read (`productPageExists`, `features/catalog/queries.ts`): a `notFound()`
+  branded 404: a `notFound()`
   thrown from the page gives a 404 whose body only JavaScript paints. A database error lets the request through.
   **Since D194** a bare `/products/<slug>`
   request that passes it is rewritten to `/product-cache/<slug>`, the same page kept until the next
   catalogue write; a URL with a query string keeps the per-request route, and `/product-cache/**` asked for
   by name is the storefront 404 (the matcher covers it).
+  **Since D203** it knows the listed slugs from a list written into the build
+  (`features/catalog/known-slugs.ts`), so viewing a real product costs **no database read**; only a slug not
+  in the list is looked up (`productPageExists`). **Never put an uncached read back in front of a kept
+  page**: one per view is what kept Neon awake all month. The bare `/tires`, `/wheels` and `/accessories`
+  are rewritten to `/listing-cache/<category>` the same way, and a URL carrying only ad or analytics
+  parameters counts as bare (`lib/kept-url.ts`, an allow-list: an unknown parameter always gets the
+  per-request page).
   **Since D184** the same is done for `/pay` document requests that will 404 (an unknown token via
   `payLinkExists`, bare `/pay`, deeper or malformed pay paths, and in production a stray path or undecodable
   path on the pay host): it fetches the branded page `/pay/link-not-found` from the same deployment and

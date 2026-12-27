@@ -314,9 +314,9 @@ esac
 
 Mention this to the owner each time, in one line. Either one ends the cycle for Neon (Vercel's limits are separate, §4):
 
-- **Let the database sleep.** Stop `src/proxy.ts` reading the database on every product page view, for example by
-  checking the slug against a cached list. Then watch the CU-hours for a few days. Free, but it is a code change
-  and not yet proven to be the only thing keeping it awake.
+- **Let the database sleep.** Built 2026-12-27 (D203 in root `llm.md`): the proxy no longer reads the database for a
+  known product, and stored pages last until the product changes. Watch the CU-hours for a week after it goes live;
+  the estimate is 20 to 50 a month, not yet measured. **Each deploy clears the stored pages, so release in batches.**
 - **Neon Launch plan.** Even if it never sleeps, 0.25 CU all month is about 183 CU-hours, or **about $20 a month**
   plus a little storage. No more rotations.
 
@@ -328,6 +328,7 @@ Newest first. Dates, figures and reasons only: no account names, no addresses.
 
 | Date | What | Why | Notes |
 |---|---|---|---|
+| about 2026-12-25 | Vercel, project moved to another team | ISR writes over | Seen on 2026-12-27; date not recorded |
 | 2026-12-05 | Neon, new project in another account; Vercel, project moved to another Hobby team | Not recorded; both were over their October limits | Read off the dashboards on 2026-12-26, not logged at the time. Variables typed in by hand |
 | 2026-10-21 | Neon, new project | 100 CU-hours used up, every catalogue page down | Prepared as a copy of the six catalogue tables, without payment data. The dump was taken; the switch itself was not recorded |
 

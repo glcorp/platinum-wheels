@@ -1,3 +1,6 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { NextConfig } from "next";
 
 /* Response hardening (launch audit D145, SEC-EDGE; D151).
@@ -92,6 +95,15 @@ const NON_CANONICAL_HOST_HEADERS = [
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
 ];
 
+/* The proxy imports a list of product pages that the build writes
+   (`scripts/product-slugs.ts`, D203). A fresh checkout has none, so an empty
+   one is made here and `next dev` or a bare `next build` still starts; the
+   proxy then asks the database, as it does for any slug it does not know. */
+const slugList = join(process.cwd(), "src/generated/product-slugs.js");
+if (!existsSync(slugList) && existsSync(join(process.cwd(), "src/generated"))) {
+  writeFileSync(slugList, 'export const PACKED_SLUGS = "";\n');
+}
+
 const nextConfig: NextConfig = {
   /* No `images.remotePatterns`, on purpose (D126b). Product photos are full
      URLs on the R2 photo bucket, stored already sized, and every page draws
@@ -101,6 +113,13 @@ const nextConfig: NextConfig = {
      photo that skipped `photoSource()` breaks visibly (an error in dev, a
      broken image in production) instead of quietly spending that allowance. Paths from the site root (`/images/...`) are
      still resized as before. */
+  images: {
+    /* 31 days, the most Vercel suggests (the default is 4 hours). Each expiry
+       is another of the plan's monthly resizes, and the site's own photos
+       change only by a new file (D203). A photo replaced under the SAME name
+       can show the old picture for that long: give a new one a new name. */
+    minimumCacheTTL: 2_678_400,
+  },
   /* The product link-preview route reads a photo stored as a site-root path
      (`/images/products/x.webp`) from `public/` on disk, and Vercel serves
      `public/` from its CDN, not from the function. This puts the product
@@ -121,6 +140,13 @@ const nextConfig: NextConfig = {
     return [
       /* First, so the rules below can override it key by key (last wins). */
       { source: "/:path*", headers: BASE_SECURITY_HEADERS },
+      /* The site's own images (brand logos, tiles) were asked for again on
+         every page view: about 30 requests each time (D203). A week in the
+         browser; replace a picture under a new name. */
+      {
+        source: "/images/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
+      },
       /* `platinumwheels.ca` duplicates `SITE_URL` in `src/lib/site.ts` (a
          literal: Next reads this config statically). `missing` matches when
          the host is anything else, or absent. */
